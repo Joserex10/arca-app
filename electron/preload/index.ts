@@ -18,7 +18,11 @@ contextBridge.exposeInMainWorld('api', {
     return ipcRenderer.invoke('create-note', parentPath, noteName);
   },
 
-  deleteNote: (filePath: string) => ipcRenderer.invoke('delete-note', filePath),
+   deleteItem: (filePath: string) => ipcRenderer.invoke('delete-item', filePath),
 
-  refreshTree: (vaultPath: string) => ipcRenderer.invoke('refresh-tree', vaultPath)
+   createFolder: (parentPath: string, folderName: string) => ipcRenderer.invoke('create-folder', parentPath, folderName),
+  
+   renameItem: (oldPath: string, newName: string) => ipcRenderer.invoke('rename-item', oldPath, newName),
+   refreshTree: (vaultPath: string) => ipcRenderer.invoke('refresh-tree', vaultPath),
+   focusWindow: () => ipcRenderer.send('focus-window'),
 })

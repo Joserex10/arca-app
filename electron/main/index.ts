@@ -2,8 +2,8 @@
 
 import { app, BrowserWindow, shell, ipcMain, dialog } from 'electron'
 import { release } from 'node:os'
-import path, { join, basename } from 'node:path' // Modifica esta línea
-import { readFileSync, readdirSync, writeFileSync, unlinkSync, statSync, existsSync } from 'node:fs'
+import path, { join, basename, dirname, extname } from 'node:path' 
+import { readFileSync, readdirSync, writeFileSync, unlinkSync, statSync, existsSync, renameSync, mkdirSync, rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 
@@ -60,6 +60,31 @@ function readDirectoryRecursively(dirPath: string): any[] {
 }
 
 // --- EN electron/main.ts ---
+
+ipcMain.handle('rename-item', (_event, oldPath, newName) => {
+  try {
+    const parentDir = dirname(oldPath);
+    const oldExtension = extname(oldPath); // Obtenemos la extensión original (.md, o "" si es una carpeta)
+    
+    // Construimos la nueva ruta. Si el nuevo nombre ya tiene extensión, la usamos.
+    // Si no la tiene, le añadimos la extensión original. Esto maneja bien tanto archivos como carpetas.
+    const newPath = join(parentDir, newName.endsWith(oldExtension) || oldExtension === '' ? newName : `${newName}${oldExtension}`);
+
+    // Validación CRÍTICA: ¿Ya existe algo con el nuevo nombre?
+    if (existsSync(newPath)) {
+      return { success: false, error: 'Ya existe un archivo o carpeta con ese nombre.' };
+    }
+
+    renameSync(oldPath, newPath);
+    return { success: true, newPath: newPath }; // Devolvemos la nueva ruta para actualizar el estado en el frontend
+  } catch (err) {
+    console.error('Error renombrando el item:', err);
+    if (err instanceof Error) {
+      return { success: false, error: err.message };
+    }
+    return { success: false, error: 'Ocurrió un error desconocido al renombrar.' };
+  }
+});
 
 ipcMain.handle('open-folder-dialog', async () => {
   const result = await dialog.showOpenDialog({ properties: ['openDirectory'] })
@@ -127,15 +152,37 @@ ipcMain.handle('create-note', (_event, parentPath, noteName) => {
 }
 });
 
-ipcMain.handle('delete-note', (_event, filePath) => {
+ipcMain.handle('create-folder', (_event, parentPath, folderName) => {
   try {
-    unlinkSync(filePath) // Borra el archivo
-    return { success: true }
+    const fullPath = join(parentPath, folderName);
+    if (existsSync(fullPath)) {
+      return { success: false, error: 'Ya existe una carpeta con ese nombre.' };
+    }
+    mkdirSync(fullPath);
+    return { success: true };
   } catch (err) {
-    console.error('Error eliminando la nota:', err)
-    return { success: false }
+    console.error('Error creando la carpeta:', err);
+    if (err instanceof Error) {
+      return { success: false, error: err.message };
+    }
+    return { success: false, error: 'Ocurrió un error desconocido.' };
   }
-})
+});
+
+ipcMain.handle('delete-item', (_event, itemPath) => {
+  try {
+    // rmSync es más moderno y potente. { recursive: true } borra carpetas y su contenido.
+    // { force: true } evita errores si el archivo ya no existe.
+    rmSync(itemPath, { recursive: true, force: true });
+    return { success: true };
+  } catch (err) {
+    console.error('Error eliminando el item:', err);
+    if (err instanceof Error) {
+        return { success: false, error: err.message };
+    }
+    return { success: false, error: 'Ocurrió un error desconocido.' };
+  }
+});
 
 ipcMain.handle('refresh-tree', (_event, vaultPath) => {
   try {
@@ -161,6 +208,15 @@ async function createWindow() {
       nodeIntegration: false,  // ¡Correcto!
     },
   })
+
+  ipcMain.on('focus-window', () => {
+  // Esta es una técnica más agresiva para recuperar el foco.
+  // Al cambiar el estado "AlwaysOnTop", forzamos al gestor de ventanas del SO
+  // a re-evaluar nuestra ventana. Esto resuelve bugs de foco persistentes
+  // después de que se cierran diálogos nativos (alert, confirm).
+  win.blur();
+  win.focus();
+});
 
   if (process.env.VITE_DEV_SERVER_URL) {
     win.loadURL(url!)

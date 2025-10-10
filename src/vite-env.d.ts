@@ -9,8 +9,11 @@ interface Window {
     openFolderDialog: () => Promise<{ name: string; path: string; tree: FileNode[] }>;
     readFile: (pathOrVault: string, fileName: string) => Promise<string>;
     saveFile: (pathOrVault: string, fileName: string, content: string) => Promise<void>;
-    createNote: (fullPath: string) => Promise<{ success: boolean; filePath?: string; error?: string }>;
-    deleteNote: (filePath: string) => Promise<{ success: boolean }>;
+    createNote: (parentPath: string, noteName: string) => Promise<{ success: boolean; filePath?: string; error?: string }>;
+    deleteItem: (itemPath: string) => Promise<{ success: boolean; error?: string }>;
+    createFolder: (parentPath: string, folderName: string) => Promise<{ success: boolean; error?: string }>; 
+    renameItem: (oldPath: string, newName: string) => Promise<{ success: boolean; error?: string; newPath?: string; }>;
     refreshTree: (vaultPath: string) => Promise<{ success: boolean; tree: FileNode[] }>;
+    focusWindow: () => void;
   }
 }

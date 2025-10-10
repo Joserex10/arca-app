@@ -2,7 +2,7 @@
 
 import { useState, useRef } from 'react'
 import { Editor } from './components/Editor'
-import { FileTree, NewNoteInputState } from './components/FileTree'
+import { FileTree, NewNoteInputState, InputWithFocus } from './components/FileTree'
 import { FileNode } from './types'
 
 // Función auxiliar para encontrar un nodo en el árbol
@@ -35,6 +35,7 @@ function App() {
   const [fileContent, setFileContent] = useState('')
   const [activePath, setActivePath] = useState('')
   const [newNoteInput, setNewNoteInput] = useState<NewNoteInputState | null>(null)
+  const [newFolderInput, setNewFolderInput] = useState<NewNoteInputState | null>(null)
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
   // --- FUNCIONES COMPLETAS ---
@@ -101,6 +102,17 @@ function App() {
   setNewNoteInput({ parentPath });
 };
 
+const handleCreateFolderRequest = () => {
+    let parentPath = vaultRootPath;
+    if (activePath) {
+      const activeNode = findNode(fileTree, activePath);
+      if (activeNode) {
+        parentPath = activeNode.type === 'folder' ? activeNode.path : getParentDir(activeNode.path, vaultRootPath);
+      }
+    }
+    setNewFolderInput({ parentPath });
+  };
+
   const handleNewNoteSubmit = async (name: string) => {
     console.log('[App] handleNewNoteSubmit. Nombre recibido:', name);
   // 1. Inmediatamente después de ser llamada, oculta el input para evitar doble envío.
@@ -130,32 +142,96 @@ function App() {
     }
   } else if (result.error) {
     alert(`Error: ${result.error}`);
+    window.api.focusWindow();
   }
 };
 
-  const handleDeleteNote = async () => {
-    if (!activePath) return
+  const handleNewFolderSubmit = async (name: string) => {
+    if (!newFolderInput) return;
+    const parentPath = newFolderInput.parentPath;
+    setNewFolderInput(null);
+
+    if (!name || !name.trim()) {
+      return;
+    }
+
+    const result = await window.api.createFolder(parentPath, name.trim());
+    if (result.success) {
+      const refreshResult = await window.api.refreshTree(vaultRootPath);
+      if (refreshResult.success) {
+        setFileTree(refreshResult.tree);
+      }
+    } else if (result.error) {
+      alert(`Error: ${result.error}`);
+      window.api.focusWindow();
+    }
+  };
+
+  const handleDeleteItem = async () => {
+    if (!activePath) return;
 
     const nodeToDelete = findNode(fileTree, activePath);
-    if (!nodeToDelete || nodeToDelete.type !== 'file') {
-        alert("Por favor, selecciona un archivo para eliminar.");
-        return;
-    }
-
-    if (confirm(`¿Estás seguro de que quieres eliminar esta nota?\n${activePath}`)) {
-      const result = await window.api.deleteNote(activePath)
+    if (!nodeToDelete) return;
+    
+    // Mensaje de confirmación dinámico
+    const itemType = nodeToDelete.type === 'folder' ? 'la carpeta' : 'la nota';
+    const warning = nodeToDelete.type === 'folder' ? '\n\n¡ATENCIÓN! Se eliminará todo su contenido de forma permanente.' : '';
+    
+    if (confirm(`¿Estás seguro de que quieres eliminar ${itemType} "${nodeToDelete.name}"?${warning}`)) {
+      const result = await window.api.deleteItem(activePath); // Usamos la nueva API
+      window.api.focusWindow();
       if (result.success) {
-        setActivePath('')
-        setFileContent('')
-        const refreshResult = await window.api.refreshTree(vaultRootPath)
+        setActivePath('');
+        setFileContent('');
+        const refreshResult = await window.api.refreshTree(vaultRootPath);
         if (refreshResult.success) {
-          setFileTree(refreshResult.tree)
+          setFileTree(refreshResult.tree);
         }
       } else if (result.error) {
-        alert(`Error al eliminar la nota: ${result.error}`)
+        alert(`Error al eliminar: ${result.error}`);
       }
+    } else {
+        // Si el usuario cancela, también es bueno devolver el foco por si acaso.
+        window.api.focusWindow();
     }
-  }
+  };
+
+  const handleRenameSubmit = async (oldPath: string, newName: string) => {
+    // Validación simple para no enviar nombres vacíos
+    if (!newName || !newName.trim()) {
+      return;
+    }
+
+    const result = await window.api.renameItem(oldPath, newName.trim());
+
+    if (result.success) {
+      // Si el archivo renombrado era el que estaba activo, actualizamos la ruta activa
+      if (activePath === oldPath && result.newPath) {
+        setActivePath(result.newPath);
+      }
+      
+      const refreshResult = await window.api.refreshTree(vaultRootPath);
+      if (refreshResult.success) {
+        setFileTree(refreshResult.tree);
+      }
+    } else if (result.error) {
+      alert(`Error al renombrar: ${result.error}`);
+      window.api.focusWindow();
+    }
+  };
+
+  const handleRefreshTree = async () => {
+    if (!vaultRootPath) return; // No hacer nada si no hay bóveda abierta
+
+    const result = await window.api.refreshTree(vaultRootPath);
+    if (result.success) {
+      setFileTree(result.tree);
+      console.log('Árbol de archivos refrescado.');
+    } else {
+      alert('Hubo un error al intentar refrescar el explorador de archivos.');
+      window.api.focusWindow(); // Reutilizamos nuestra función de foco aquí por si acaso
+    }
+  };
 
   return (
     <main className="bg-zinc-900 text-white h-screen flex">
@@ -166,8 +242,17 @@ function App() {
         <div className="flex items-center justify-between mb-2">
           <h2 className="font-bold text-lg">Explorador</h2>
           <div className="flex space-x-2">
+            <button 
+              onClick={handleRefreshTree} 
+              disabled={!vaultRootPath} 
+              className="p-1 hover:bg-zinc-700 rounded disabled:opacity-50" 
+              title="Refrescar Explorador"
+            >
+              🔄
+            </button>
+            <button onClick={handleCreateFolderRequest} disabled={!vaultRootPath} className="p-1 hover:bg-zinc-700 rounded disabled:opacity-50" title="Nueva Carpeta">📁</button>
             <button onClick={handleCreateNoteRequest} disabled={!vaultRootPath} className="p-1 hover:bg-zinc-700 rounded disabled:opacity-50" title="Nueva Nota">+</button>
-            <button onClick={handleDeleteNote} disabled={!activePath} className="p-1 hover:bg-zinc-700 rounded disabled:opacity-50" title="Eliminar Nota">🗑️</button>
+            <button onClick={handleDeleteItem} disabled={!activePath} className="p-1 hover:bg-zinc-700 rounded disabled:opacity-50" title="Eliminar">🗑️</button>
           </div>
         </div>
         <div className="flex-1 overflow-y-auto">
@@ -181,21 +266,30 @@ function App() {
               newNoteInput={newNoteInput}
               onNewNoteSubmit={handleNewNoteSubmit}
               onNewNoteCancel={() => setNewNoteInput(null)}
+              newFolderInput={newFolderInput}
+              onNewFolderSubmit={handleNewFolderSubmit}
+              onNewFolderCancel={() => setNewFolderInput(null)}
+              onRenameSubmit={handleRenameSubmit}
             />
           ))}
           {/* Añadimos el input para la raíz por separado */}
           {newNoteInput && newNoteInput.parentPath === vaultRootPath && (
-            <div className="p-1"> {/* Eliminado ml-4 para que esté alineado a la izquierda */}
-              <input
-                type="text"
-                autoFocus
-                placeholder="Nueva nota..."
-                className="bg-zinc-900 text-white w-full outline-none px-1 rounded text-sm"
-                onBlur={() => setNewNoteInput(null)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleNewNoteSubmit(e.currentTarget.value);
-                  if (e.key === 'Escape') setNewNoteInput(null);
-                }}
+            <div className="p-1">
+              <InputWithFocus
+                  placeholder="Nueva nota..."
+                  onNewItemSubmit={handleNewNoteSubmit}
+                  onNewItemCancel={() => setNewNoteInput(null)}
+              />
+            </div>
+          )}
+
+          {/* CÓDIGO NUEVO: Input para crear CARPETA en la raíz */}
+          {newFolderInput && newFolderInput.parentPath === vaultRootPath && (
+            <div className="p-1">
+              <InputWithFocus
+                  placeholder="Nueva carpeta..."
+                  onNewItemSubmit={handleNewFolderSubmit}
+                  onNewItemCancel={() => setNewFolderInput(null)}
               />
             </div>
           )}
