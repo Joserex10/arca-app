@@ -1,14 +1,14 @@
+// tailwind.config.js
+
 /** @type {import('tailwindcss').Config} */
 export default {
+  // ESTA ES LA SECCIÓN CORREGIDA
   content: [
-    './index.html',
-    './src/**/*.{js,ts,jsx,tsx}',
+    "./index.html", // Busca en el index.html de la raíz
+    "./src/**/*.{js,ts,jsx,tsx}", // Busca en TODOS los archivos de la carpeta src
   ],
   theme: {
     extend: {},
-  },
-  corePlugins: {
-    preflight: false,
   },
   plugins: [],
 }

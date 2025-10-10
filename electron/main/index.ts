@@ -1,123 +1,190 @@
-import { app, BrowserWindow, shell, ipcMain } from 'electron'
-import { createRequire } from 'node:module'
+// --- INICIO DE electron/main.ts CORREGIDO ---
+
+import { app, BrowserWindow, shell, ipcMain, dialog } from 'electron'
+import { release } from 'node:os'
+import path, { join, basename } from 'node:path' // Modifica esta línea
+import { readFileSync, readdirSync, writeFileSync, unlinkSync, statSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import path from 'node:path'
-import os from 'node:os'
-import { update } from './update'
 
-const require = createRequire(import.meta.url)
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
-// The built directory structure
-//
-// ├─┬ dist-electron
-// │ ├─┬ main
-// │ │ └── index.js    > Electron-Main
-// │ └─┬ preload
-// │   └── index.mjs   > Preload-Scripts
-// ├─┬ dist
-// │ └── index.html    > Electron-Renderer
-//
-process.env.APP_ROOT = path.join(__dirname, '../..')
 
-export const MAIN_DIST = path.join(process.env.APP_ROOT, 'dist-electron')
-export const RENDERER_DIST = path.join(process.env.APP_ROOT, 'dist')
-export const VITE_DEV_SERVER_URL = process.env.VITE_DEV_SERVER_URL
+// --- NUEVO BLOQUE PARA COMPATIBILIDAD CON ES MODULES ---
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+// --- FIN DEL NUEVO BLOQUE ---
 
-process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL
-  ? path.join(process.env.APP_ROOT, 'public')
-  : RENDERER_DIST
 
-// Disable GPU Acceleration for Windows 7
-if (os.release().startsWith('6.1')) app.disableHardwareAcceleration()
+// Desactivar aceleración por hardware para prevenir bugs gráficos
+app.disableHardwareAcceleration()
 
-// Set application name for Windows 10+ notifications
-if (process.platform === 'win32') app.setAppUserModelId(app.getName())
+if (release().startsWith('6.1')) app.disableHardwareAcceleration()
 
-if (!app.requestSingleInstanceLock()) {
-  app.quit()
-  process.exit(0)
+process.env.DIST_ELECTRON = join(__dirname, '..')
+process.env.DIST = join(process.env.DIST_ELECTRON, '../dist')
+// ... el resto del archivo sigue igual ...
+process.env.PUBLIC = process.env.VITE_DEV_SERVER_URL
+  ? join(process.env.DIST_ELECTRON, '../public')
+  : process.env.DIST
+
+const preload = join(__dirname, '../preload/index.mjs') // Ruta corregida a .mjs
+const url = process.env.VITE_DEV_SERVER_URL
+const indexHtml = join(process.env.DIST, 'index.html')
+
+// --- MANEJADORES IPC (El Cerebro) ---
+
+// Función para leer un directorio de forma recursiva
+function readDirectoryRecursively(dirPath: string): any[] {
+  const entries = readdirSync(dirPath)
+  const tree = []
+
+  for (const entry of entries) {
+    const fullPath = join(dirPath, entry)
+    const stats = statSync(fullPath)
+    
+    if (stats.isDirectory()) {
+      tree.push({
+        name: entry,
+        path: fullPath,
+        type: 'folder',
+        children: readDirectoryRecursively(fullPath) // ¡La recursión!
+      })
+    } else if (entry.endsWith('.md')) { // Solo incluimos archivos .md
+      tree.push({
+        name: entry,
+        path: fullPath,
+        type: 'file',
+      })
+    }
+  }
+  return tree
 }
 
-let win: BrowserWindow | null = null
-const preload = path.join(__dirname, '../preload/index.mjs')
-const indexHtml = path.join(RENDERER_DIST, 'index.html')
+// --- EN electron/main.ts ---
+
+ipcMain.handle('open-folder-dialog', async () => {
+  const result = await dialog.showOpenDialog({ properties: ['openDirectory'] })
+  if (!result.canceled && result.filePaths.length > 0) {
+    const folderPath = result.filePaths[0]
+    try {
+      const fileTree = readDirectoryRecursively(folderPath)
+      // ¡AÑADE LA PROPIEDAD 'path' AQUÍ!
+      return { name: basename(folderPath), path: folderPath, tree: fileTree }
+    } catch (err) {
+      console.error('Error leyendo directorio:', err)
+      return { name: '', path: '', tree: [] }
+    }
+  }
+  return { name: '', path: '', tree: [] }
+})
+
+ipcMain.handle('read-file', (_event, vaultPath, fileName) => {
+  const filePath = fileName ? join(vaultPath, fileName) : vaultPath; // <-- CORRECTO
+  try {
+    const content = readFileSync(filePath, 'utf-8')
+    return content
+  } catch (err) {
+    console.error('Error leyendo archivo:', err)
+    return ''
+  }
+})
+
+ipcMain.handle('save-file', (_event, vaultPath, fileName, content) => {
+  const filePath = fileName ? join(vaultPath, fileName) : vaultPath;
+  try {
+    writeFileSync(filePath, content)
+  } catch (err) {
+    console.error('Error guardando archivo:', err)
+  }
+})
+
+// --- EN electron/main.ts ---
+
+// --- EN electron/main.ts ---
+
+ipcMain.handle('create-note', (_event, parentPath, noteName) => {
+  console.log('[Main] Recibido "create-note":', { parentPath, noteName });
+
+
+  try {
+    // Limpiamos el nombre de cualquier extensión previa y añadimos .md
+    let cleanName = noteName.endsWith('.md') ? noteName : `${noteName}.md`;
+    
+    const fullPath = join(parentPath, cleanName);
+
+    if (existsSync(fullPath)) {
+      return { success: false, error: 'Un archivo con ese nombre ya existe en esta carpeta.' };
+    }
+
+    writeFileSync(fullPath, `# ${noteName}\n\n`); // Escribimos el título inicial
+    return { success: true, filePath: fullPath };
+  } catch (err) {
+  console.error('Error creando la nota:', err);
+  // COMPROBACIÓN DE TIPO
+  if (err instanceof Error) {
+    return { success: false, error: err.message };
+  }
+  return { success: false, error: 'Ocurrió un error desconocido.' };
+}
+});
+
+ipcMain.handle('delete-note', (_event, filePath) => {
+  try {
+    unlinkSync(filePath) // Borra el archivo
+    return { success: true }
+  } catch (err) {
+    console.error('Error eliminando la nota:', err)
+    return { success: false }
+  }
+})
+
+ipcMain.handle('refresh-tree', (_event, vaultPath) => {
+  try {
+    const fileTree = readDirectoryRecursively(vaultPath)
+    return { success: true, tree: fileTree }
+  } catch (err) {
+    console.error('Error refrescando el árbol:', err)
+    return { success: false, tree: [] }
+  }
+})
+
+// --- CÓDIGO DE LA VENTANA ---
 
 async function createWindow() {
-  win = new BrowserWindow({
-    title: 'Main window',
-    icon: path.join(process.env.VITE_PUBLIC, 'favicon.ico'),
+  const win = new BrowserWindow({
+    title: 'Arca',
+    icon: join(process.env.PUBLIC!, 'favicon.ico'),
+    width: 1200,
+    height: 800,
     webPreferences: {
       preload,
-      // Warning: Enable nodeIntegration and disable contextIsolation is not secure in production
-      // nodeIntegration: true,
-
-      // Consider using contextBridge.exposeInMainWorld
-      // Read more on https://www.electronjs.org/docs/latest/tutorial/context-isolation
-      // contextIsolation: false,
+      contextIsolation: true, // ¡Correcto!
+      nodeIntegration: false,  // ¡Correcto!
     },
   })
 
-  if (VITE_DEV_SERVER_URL) { // #298
-    win.loadURL(VITE_DEV_SERVER_URL)
-    // Open devTool if the app is not packaged
-    win.webContents.openDevTools()
+  if (process.env.VITE_DEV_SERVER_URL) {
+    win.loadURL(url!)
+    // win.webContents.openDevTools() // Descomenta esta línea si quieres que se abra siempre la consola
   } else {
     win.loadFile(indexHtml)
   }
 
-  // Test actively push message to the Electron-Renderer
   win.webContents.on('did-finish-load', () => {
-    win?.webContents.send('main-process-message', new Date().toLocaleString())
+    win.webContents.send('main-process-message', new Date().toLocaleString())
   })
 
-  // Make all links open with the browser, not with the application
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('https:')) shell.openExternal(url)
+    if (url.startsWith('https://')) shell.openExternal(url)
     return { action: 'deny' }
   })
-
-  // Auto update
-  update(win)
 }
 
 app.whenReady().then(createWindow)
 
 app.on('window-all-closed', () => {
-  win = null
   if (process.platform !== 'darwin') app.quit()
 })
 
-app.on('second-instance', () => {
-  if (win) {
-    // Focus on the main window if the user tried to open another
-    if (win.isMinimized()) win.restore()
-    win.focus()
-  }
-})
-
 app.on('activate', () => {
-  const allWindows = BrowserWindow.getAllWindows()
-  if (allWindows.length) {
-    allWindows[0].focus()
-  } else {
-    createWindow()
-  }
-})
-
-// New window example arg: new windows url
-ipcMain.handle('open-win', (_, arg) => {
-  const childWindow = new BrowserWindow({
-    webPreferences: {
-      preload,
-      nodeIntegration: true,
-      contextIsolation: false,
-    },
-  })
-
-  if (VITE_DEV_SERVER_URL) {
-    childWindow.loadURL(`${VITE_DEV_SERVER_URL}#${arg}`)
-  } else {
-    childWindow.loadFile(indexHtml, { hash: arg })
-  }
+  if (BrowserWindow.getAllWindows().length === 0) createWindow()
 })

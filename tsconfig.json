@@ -15,6 +15,7 @@
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
+    "types": ["vite/client"],
     "baseUrl": "./",
     "paths": {
       "@/*": [
@@ -22,6 +23,6 @@
       ]
     },
   },
-  "include": ["src", "electron"],
+  "include": ["src/**/*", "electron/**/*"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }
