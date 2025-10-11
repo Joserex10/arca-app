@@ -23,7 +23,6 @@ export function FileTree({ node, onNodeClick, activePath, newNoteInput, onNewNot
   const [isRenaming, setIsRenaming] = useState(false);
   const renameInputRef = useRef<HTMLInputElement>(null);
 
-  // Abrir la carpeta si la ruta activa o la ruta para la nueva nota está dentro de ella
   useEffect(() => {
     if (
       newNoteInput?.parentPath.startsWith(node.path) ||
@@ -34,19 +33,16 @@ export function FileTree({ node, onNodeClick, activePath, newNoteInput, onNewNot
     }
   }, [newNoteInput, newFolderInput, activePath, node.path]);
 
-  // --- AÑADE ESTE OTRO useEffect PARA EL FOCO ---
   useEffect(() => {
     if (isRenaming) {
       renameInputRef.current?.focus();
-      // Selecciona el texto del input sin la extensión para facilitar el renombrado
       const nameWithoutExt = node.type === 'file' ? node.name.substring(0, node.name.lastIndexOf('.')) : node.name;
       renameInputRef.current?.setSelectionRange(0, nameWithoutExt.length);
     }
   }, [isRenaming, node.name, node.type]);
 
   const handleRename = (newName: string) => {
-    setIsRenaming(false); // Sal del modo renombrar
-    // No renombres si el nombre no ha cambiado
+    setIsRenaming(false); 
     if (newName !== node.name) {
       onRenameSubmit(node.path, newName);
     }
@@ -57,7 +53,7 @@ export function FileTree({ node, onNodeClick, activePath, newNoteInput, onNewNot
       <div
         onClick={() => onNodeClick(node)}
         onContextMenu={(e) => {
-          e.preventDefault(); // Previene el menú contextual del navegador
+          e.preventDefault();
           setIsRenaming(true);
         }}
         className={`truncate p-1 hover:bg-zinc-700 rounded cursor-pointer flex items-center text-sm ${
@@ -80,7 +76,7 @@ export function FileTree({ node, onNodeClick, activePath, newNoteInput, onNewNot
               if (e.key === 'Enter') handleRename(e.currentTarget.value);
               if (e.key === 'Escape') setIsRenaming(false);
             }}
-            onClick={(e) => e.stopPropagation()} // Evita que el click en el input se propague
+            onClick={(e) => e.stopPropagation()}
           />
         ) : (
           node.name
@@ -105,10 +101,8 @@ export function FileTree({ node, onNodeClick, activePath, newNoteInput, onNewNot
               onRenameSubmit={onRenameSubmit}
             />
           ))}
-          {/* Muestra el input si esta es la carpeta padre para la nueva nota */}
           {newNoteInput && newNoteInput.parentPath === node.path && (
             <div className="ml-8 p-1">
-              {/* ¡USAMOS EL NUEVO COMPONENTE CON FOCO! */}
               <InputWithFocus
                 placeholder="Nueva nota..."         
                 onNewItemSubmit={onNewNoteSubmit}   
@@ -131,8 +125,6 @@ export function FileTree({ node, onNodeClick, activePath, newNoteInput, onNewNot
   );
 }
 
-// --- NUEVO COMPONENTE AUXILIAR AL FINAL DEL ARCHIVO ---
-
 interface InputWithFocusProps {
   placeholder: string;
   onNewItemSubmit: (name: string) => void;
@@ -145,7 +137,7 @@ export function InputWithFocus({ placeholder, onNewItemSubmit, onNewItemCancel }
   useEffect(() => {
   const timer = setTimeout(() => {
     inputRef.current?.focus();
-  }, 0); // 0ms es suficiente para ponerlo al final de la cola de eventos.
+  }, 0);
   return () => clearTimeout(timer);
 }, []);
 

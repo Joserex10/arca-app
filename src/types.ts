@@ -1,4 +1,3 @@
-// src/types.ts
 export interface FileNode {
   name: string;
   path: string;

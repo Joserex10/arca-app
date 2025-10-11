@@ -1,5 +1,3 @@
-// --- CONTENIDO COMPLETO Y CORREGIDO PARA electron/preload.ts ---
-
 import { contextBridge, ipcRenderer } from 'electron'
 
 contextBridge.exposeInMainWorld('api', {
@@ -11,9 +9,7 @@ contextBridge.exposeInMainWorld('api', {
   saveFile: (pathOrVault: string, fileName: string, content: string) =>
     ipcRenderer.invoke('save-file', pathOrVault, fileName, content),
     
-  // ¡ESTA ES LA VERSIÓN CORRECTA QUE ACEPTA DOS ARGUMENTOS!
   createNote: (parentPath: string, noteName: string) => {
-    // ESPÍA #3
     console.log('[Preload] Enviando "create-note" con:', { parentPath, noteName });
     return ipcRenderer.invoke('create-note', parentPath, noteName);
   },

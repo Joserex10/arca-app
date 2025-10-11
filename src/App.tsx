@@ -5,7 +5,6 @@ import { Editor } from './components/Editor'
 import { FileTree, NewNoteInputState, InputWithFocus } from './components/FileTree'
 import { FileNode } from './types'
 
-// Función auxiliar para encontrar un nodo en el árbol
 function findNode(nodes: FileNode[], path: string): FileNode | null {
   for (const node of nodes) {
     if (node.path === path) return node;
@@ -17,14 +16,12 @@ function findNode(nodes: FileNode[], path: string): FileNode | null {
   return null;
 }
 
-// Función auxiliar para obtener la ruta del directorio padre
 function getParentDir(fullPath: string, rootPath: string): string {
-  // Maneja el caso de que el archivo esté directamente en la raíz
   if (!fullPath.substring(rootPath.length).includes('\\')) {
       return rootPath;
   }
   const segments = fullPath.split('\\');
-  segments.pop(); // Elimina el nombre del archivo
+  segments.pop();
   return segments.join('\\');
 }
 
@@ -37,8 +34,6 @@ function App() {
   const [newNoteInput, setNewNoteInput] = useState<NewNoteInputState | null>(null)
   const [newFolderInput, setNewFolderInput] = useState<NewNoteInputState | null>(null)
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
-
-  // --- FUNCIONES COMPLETAS ---
 
   const handleOpenVault = async () => {
     const vaultData = await window.api.openFolderDialog()
@@ -68,18 +63,14 @@ function App() {
     }, 1000)
   }
 
-  // ¡NUEVA LÓGICA DE CREACIÓN CONTEXTUAL!
   const handleCreateNoteRequest = () => {
-  let parentPath = vaultRootPath; // Por defecto, la raíz
+  let parentPath = vaultRootPath;
   if (activePath) {
     const activeNode = findNode(fileTree, activePath);
     if (activeNode) {
-      // Si el nodo activo es una carpeta, esa es la carpeta padre.
-      // Si es un archivo, necesitamos encontrar SU carpeta padre en el árbol.
       if (activeNode.type === 'folder') {
         parentPath = activeNode.path;
       } else {
-        // Buscamos el padre del archivo activo
         const findParent = (nodes: FileNode[], childPath: string): FileNode | null => {
           for (const node of nodes) {
             if (node.children?.some(child => child.path === childPath)) {
@@ -115,21 +106,17 @@ const handleCreateFolderRequest = () => {
 
   const handleNewNoteSubmit = async (name: string) => {
     console.log('[App] handleNewNoteSubmit. Nombre recibido:', name);
-  // 1. Inmediatamente después de ser llamada, oculta el input para evitar doble envío.
-  if (!newNoteInput) return; // Si ya se está procesando, no hagas nada
-  const parentPath = newNoteInput.parentPath; // Guarda la ruta antes de limpiar
+  if (!newNoteInput) return;
+  const parentPath = newNoteInput.parentPath;
   setNewNoteInput(null);
 
-  // 2. Valida el nombre. Si está vacío, simplemente termina.
   if (!name || !name.trim()) {
     console.log("Creación cancelada: nombre vacío.");
     return;
   }
 
-  // 3. Llama al backend con los datos correctos.
   const result = await window.api.createNote(parentPath, name.trim());
   
-  // 4. Procesa el resultado.
   if (result.success) {
     const refreshResult = await window.api.refreshTree(vaultRootPath);
     if (refreshResult.success) {
@@ -173,7 +160,6 @@ const handleCreateFolderRequest = () => {
     const nodeToDelete = findNode(fileTree, activePath);
     if (!nodeToDelete) return;
     
-    // Mensaje de confirmación dinámico
     const itemType = nodeToDelete.type === 'folder' ? 'la carpeta' : 'la nota';
     const warning = nodeToDelete.type === 'folder' ? '\n\n¡ATENCIÓN! Se eliminará todo su contenido de forma permanente.' : '';
     
@@ -191,13 +177,11 @@ const handleCreateFolderRequest = () => {
         alert(`Error al eliminar: ${result.error}`);
       }
     } else {
-        // Si el usuario cancela, también es bueno devolver el foco por si acaso.
         window.api.focusWindow();
     }
   };
 
   const handleRenameSubmit = async (oldPath: string, newName: string) => {
-    // Validación simple para no enviar nombres vacíos
     if (!newName || !newName.trim()) {
       return;
     }
@@ -205,7 +189,6 @@ const handleCreateFolderRequest = () => {
     const result = await window.api.renameItem(oldPath, newName.trim());
 
     if (result.success) {
-      // Si el archivo renombrado era el que estaba activo, actualizamos la ruta activa
       if (activePath === oldPath && result.newPath) {
         setActivePath(result.newPath);
       }
@@ -221,7 +204,7 @@ const handleCreateFolderRequest = () => {
   };
 
   const handleRefreshTree = async () => {
-    if (!vaultRootPath) return; // No hacer nada si no hay bóveda abierta
+    if (!vaultRootPath) return;
 
     const result = await window.api.refreshTree(vaultRootPath);
     if (result.success) {
@@ -256,7 +239,6 @@ const handleCreateFolderRequest = () => {
           </div>
         </div>
         <div className="flex-1 overflow-y-auto">
-          {/* ¡YA NO USAMOS EL NODO FALSO "ROOT"! */}
           {fileTree.map((node) => (
             <FileTree
               key={node.path}
@@ -272,7 +254,6 @@ const handleCreateFolderRequest = () => {
               onRenameSubmit={handleRenameSubmit}
             />
           ))}
-          {/* Añadimos el input para la raíz por separado */}
           {newNoteInput && newNoteInput.parentPath === vaultRootPath && (
             <div className="p-1">
               <InputWithFocus
@@ -283,7 +264,6 @@ const handleCreateFolderRequest = () => {
             </div>
           )}
 
-          {/* CÓDIGO NUEVO: Input para crear CARPETA en la raíz */}
           {newFolderInput && newFolderInput.parentPath === vaultRootPath && (
             <div className="p-1">
               <InputWithFocus
@@ -296,7 +276,6 @@ const handleCreateFolderRequest = () => {
         </div>
       </aside>
       <section className="flex-1">
-        {/* Lógica de renderizado del editor sin cambios */}
         {findNode(fileTree, activePath)?.type === 'file' ? (
           <Editor value={fileContent} onChange={handleContentChange} />
         ) : (

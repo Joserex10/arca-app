@@ -1,5 +1,3 @@
-// src/vite-env.d.ts
-
 /// <reference types="vite/client" />
 
 import { FileNode } from './types'
