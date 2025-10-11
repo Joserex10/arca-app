@@ -15,10 +15,9 @@ contextBridge.exposeInMainWorld('api', {
   },
 
    deleteItem: (filePath: string) => ipcRenderer.invoke('delete-item', filePath),
-
    createFolder: (parentPath: string, folderName: string) => ipcRenderer.invoke('create-folder', parentPath, folderName),
-  
    renameItem: (oldPath: string, newName: string) => ipcRenderer.invoke('rename-item', oldPath, newName),
+   moveItem: (sourcePath: string, destinationFolderPath: string) => ipcRenderer.invoke('move-item', sourcePath, destinationFolderPath),
    refreshTree: (vaultPath: string) => ipcRenderer.invoke('refresh-tree', vaultPath),
    focusWindow: () => ipcRenderer.send('focus-window'),
 })

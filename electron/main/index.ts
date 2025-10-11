@@ -47,6 +47,26 @@ function readDirectoryRecursively(dirPath: string): any[] {
   return tree
 }
 
+ipcMain.handle('move-item', (_event, sourcePath, destinationFolderPath) => {
+  try {
+    const itemName = basename(sourcePath);
+    const newPath = join(destinationFolderPath, itemName);
+
+    if (existsSync(newPath)) {
+      return { success: false, error: 'Ya existe un archivo o carpeta con ese nombre en la ubicación de destino.' };
+    }
+
+    renameSync(sourcePath, newPath);
+    return { success: true };
+  } catch (err) {
+    console.error('Error moviendo el item:', err);
+    if (err instanceof Error) {
+      return { success: false, error: err.message };
+    }
+    return { success: false, error: 'Ocurrió un error desconocido al mover el item.' };
+  }
+});
+
 ipcMain.handle('rename-item', (_event, oldPath, newName) => {
   try {
     const parentDir = dirname(oldPath);

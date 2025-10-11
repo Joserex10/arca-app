@@ -16,7 +16,8 @@ export default defineConfig(({ command }) => {
   return {
     resolve: {
       alias: {
-        '@': path.join(__dirname, 'src')
+        '@': path.join(__dirname, 'src'),
+        path: "path-browserify",
       },
     },
     plugins: [
@@ -64,6 +65,7 @@ export default defineConfig(({ command }) => {
         renderer: {},
       }),
     ],
+
     server: process.env.VSCODE_DEBUG && (() => {
       const url = new URL(pkg.debug.env.VITE_DEV_SERVER_URL)
       return {

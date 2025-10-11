@@ -16,11 +16,13 @@ interface FileTreeProps {
   onNewFolderSubmit: (name: string) => void;
   onNewFolderCancel: () => void;
   onRenameSubmit: (oldPath: string, newName: string) => void;
+  onDropItem: (sourcePath: string, destinationFolderPath: string) => void;
 }
 
-export function FileTree({ node, onNodeClick, activePath, newNoteInput, onNewNoteSubmit, onNewNoteCancel, newFolderInput, onNewFolderSubmit, onNewFolderCancel, onRenameSubmit  }: FileTreeProps) {
+export function FileTree({ node, onNodeClick, activePath, newNoteInput, onNewNoteSubmit, onNewNoteCancel, newFolderInput, onNewFolderSubmit, onNewFolderCancel, onRenameSubmit,onDropItem  }: FileTreeProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isRenaming, setIsRenaming] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
   const renameInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -51,14 +53,51 @@ export function FileTree({ node, onNodeClick, activePath, newNoteInput, onNewNot
   return (
     <div className="ml-4">
       <div
+        draggable="true" // 1. Hacer el elemento arrastrable
+
+        onDragStart={(e) => { // 2. Cuando se empieza a arrastrar
+          e.stopPropagation();
+          e.dataTransfer.setData('text/plain', node.path); // Guardamos la ruta del item que arrastramos
+        }}
+
+        onDragOver={(e) => { // 3. Cuando un item arrastrado pasa por encima
+          e.preventDefault(); // ¡MUY IMPORTANTE! Permite que se pueda soltar aquí.
+          e.stopPropagation();
+          if (node.type === 'folder') { // Solo permitimos soltar sobre carpetas
+            setIsDragOver(true);
+          }
+        }}
+
+        onDragLeave={(e) => { // 4. Cuando el item arrastrado sale de esta zona
+          e.preventDefault();
+          e.stopPropagation();
+          setIsDragOver(false);
+        }}
+        
+        onDrop={(e) => { // 5. Cuando se suelta el item aquí
+          e.preventDefault();
+          e.stopPropagation();
+          setIsDragOver(false);
+
+          if (node.type === 'folder') {
+            const sourcePath = e.dataTransfer.getData('text/plain');
+            onDropItem(sourcePath, node.path); // Llamamos a la función principal
+          }
+        }}
+
+
+
         onClick={() => onNodeClick(node)}
         onContextMenu={(e) => {
           e.preventDefault();
           setIsRenaming(true);
         }}
-        className={`truncate p-1 hover:bg-zinc-700 rounded cursor-pointer flex items-center text-sm ${
-          activePath === node.path ? 'bg-zinc-600' : ''
-        }`}
+
+        
+        className={`truncate p-1 hover:bg-zinc-700 rounded cursor-pointer flex items-center text-sm transition-colors duration-100
+          ${activePath === node.path ? 'bg-zinc-600' : ''}
+          ${isDragOver ? 'bg-blue-500/30 ring-1 ring-blue-400' : ''} 
+        `}
       >
         {node.type === 'folder' ? (
           <span className="mr-2 w-4 text-center" onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); }}>{isOpen ? '▼' : '►'}</span>
@@ -99,6 +138,7 @@ export function FileTree({ node, onNodeClick, activePath, newNoteInput, onNewNot
               onNewFolderSubmit={onNewFolderSubmit}
               onNewFolderCancel={onNewFolderCancel}
               onRenameSubmit={onRenameSubmit}
+              onDropItem={onDropItem}
             />
           ))}
           {newNoteInput && newNoteInput.parentPath === node.path && (

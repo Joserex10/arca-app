@@ -11,6 +11,7 @@ interface Window {
     deleteItem: (itemPath: string) => Promise<{ success: boolean; error?: string }>;
     createFolder: (parentPath: string, folderName: string) => Promise<{ success: boolean; error?: string }>; 
     renameItem: (oldPath: string, newName: string) => Promise<{ success: boolean; error?: string; newPath?: string; }>;
+    moveItem: (sourcePath: string, destinationFolderPath: string) => Promise<{ success: boolean; error?: string; }>;
     refreshTree: (vaultPath: string) => Promise<{ success: boolean; tree: FileNode[] }>;
     focusWindow: () => void;
   }
