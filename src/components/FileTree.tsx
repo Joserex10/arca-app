@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
-import { FileNode } from '../types'
+import { FileNode } from '../types';
+import { File, Folder, ChevronRight, ChevronDown, Projector, ClipboardEdit } from 'lucide-react';
 
 export interface NewNoteInputState {
   parentPath: string;
@@ -17,9 +18,19 @@ interface FileTreeProps {
   onNewFolderCancel: () => void;
   onRenameSubmit: (oldPath: string, newName: string) => void;
   onDropItem: (sourcePath: string, destinationFolderPath: string) => void;
+  newCanvasInput: NewNoteInputState | null;
+  onNewCanvasSubmit: (name: string) => void;
+  onNewCanvasCancel: () => void;
+  newWhiteboardInput: NewNoteInputState | null;
+  onNewWhiteboardSubmit: (name: string) => void;
+  onNewWhiteboardCancel: () => void;
 }
 
-export function FileTree({ node, onNodeClick, activePath, newNoteInput, onNewNoteSubmit, onNewNoteCancel, newFolderInput, onNewFolderSubmit, onNewFolderCancel, onRenameSubmit,onDropItem  }: FileTreeProps) {
+export function FileTree({ 
+    node, onNodeClick, activePath, newNoteInput, onNewNoteSubmit, 
+    onNewNoteCancel, newFolderInput, onNewFolderSubmit, onNewFolderCancel, 
+    onRenameSubmit, onDropItem, newCanvasInput, onNewCanvasSubmit, onNewCanvasCancel, newWhiteboardInput, onNewWhiteboardSubmit, onNewWhiteboardCancel 
+}: FileTreeProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isRenaming, setIsRenaming] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -27,11 +38,13 @@ export function FileTree({ node, onNodeClick, activePath, newNoteInput, onNewNot
 
   useEffect(() => {
     if (
-      newNoteInput?.parentPath.startsWith(node.path) ||
-      newFolderInput?.parentPath.startsWith(node.path) ||
-      activePath.startsWith(node.path)
+      (newNoteInput && newNoteInput.parentPath.startsWith(node.path)) ||
+      (newFolderInput && newFolderInput.parentPath.startsWith(node.path)) ||
+      (activePath && activePath.startsWith(node.path))
     ) {
-      setIsOpen(true);
+      if (node.type === 'folder') {
+        setIsOpen(true);
+      }
     }
   }, [newNoteInput, newFolderInput, activePath, node.path]);
 
@@ -45,108 +58,85 @@ export function FileTree({ node, onNodeClick, activePath, newNoteInput, onNewNot
 
   const handleRename = (newName: string) => {
     setIsRenaming(false); 
-    if (newName !== node.name) {
+    if (newName.trim() && newName !== node.name) {
       onRenameSubmit(node.path, newName);
     }
   };
+  
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onNodeClick(node);
+  };
 
   return (
-    <div className="ml-4">
+    <div className="ml-4 text-sm">
       <div
-        draggable="true" // 1. Hacer el elemento arrastrable
-
-        onDragStart={(e) => { // 2. Cuando se empieza a arrastrar
-          e.stopPropagation();
-          e.dataTransfer.setData('text/plain', node.path); // Guardamos la ruta del item que arrastramos
-        }}
-
-        onDragOver={(e) => { // 3. Cuando un item arrastrado pasa por encima
-          e.preventDefault(); // ¡MUY IMPORTANTE! Permite que se pueda soltar aquí.
-          e.stopPropagation();
-          if (node.type === 'folder') { // Solo permitimos soltar sobre carpetas
-            setIsDragOver(true);
-          }
-        }}
-
-        onDragLeave={(e) => { // 4. Cuando el item arrastrado sale de esta zona
-          e.preventDefault();
-          e.stopPropagation();
-          setIsDragOver(false);
-        }}
-        
-        onDrop={(e) => { // 5. Cuando se suelta el item aquí
-          e.preventDefault();
-          e.stopPropagation();
-          setIsDragOver(false);
-
-          if (node.type === 'folder') {
-            const sourcePath = e.dataTransfer.getData('text/plain');
-            onDropItem(sourcePath, node.path); // Llamamos a la función principal
-          }
-        }}
-
-
-
-        onClick={() => onNodeClick(node)}
-        onContextMenu={(e) => {
-          e.preventDefault();
-          setIsRenaming(true);
-        }}
-
-        
-        className={`truncate p-1 hover:bg-zinc-700 rounded cursor-pointer flex items-center text-sm transition-colors duration-100
-          ${activePath === node.path ? 'bg-zinc-600' : ''}
+        draggable="true"
+        onDragStart={(e) => { e.stopPropagation(); e.dataTransfer.setData('text/plain', node.path); }}
+        onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); if (node.type === 'folder') { setIsDragOver(true); } }}
+        onDragLeave={(e) => { e.preventDefault(); e.stopPropagation(); setIsDragOver(false); }}
+        onDrop={(e) => { e.preventDefault(); e.stopPropagation(); setIsDragOver(false); if (node.type === 'folder') { onDropItem(e.dataTransfer.getData('text/plain'), node.path); } }}
+        onClick={handleClick}
+        onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); setIsRenaming(true); }}
+        className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors duration-150 cursor-pointer
+          ${activePath === node.path 
+            ? 'bg-indigo-500/10 text-indigo-300' 
+            : 'text-slate-400 hover:bg-slate-700/50 hover:text-slate-200'}
           ${isDragOver ? 'bg-blue-500/30 ring-1 ring-blue-400' : ''} 
         `}
       >
+        {/* Icono de Carpeta con Chevron */}
         {node.type === 'folder' ? (
-          <span className="mr-2 w-4 text-center" onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); }}>{isOpen ? '▼' : '►'}</span>
+          <span className="flex items-center gap-2" onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); }}>
+            {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+            <Folder size={16} />
+          </span>
         ) : (
-          <span className="mr-2 w-4 text-center">📄</span>
+          <span className="flex items-center gap-2 ml-1">
+              {node.name.endsWith('.canvas') ? <Projector size={16} /> :
+              node.name.endsWith('.whiteboard') ? <ClipboardEdit size={16} /> :
+              <File size={16} />}
+          </span>
         )}
         {isRenaming ? (
           <input
             ref={renameInputRef}
             type="text"
             defaultValue={node.name}
-            className="bg-zinc-900 text-white w-full outline-none px-1 rounded"
+            className="bg-slate-900 text-white w-full outline-none px-1 rounded"
             onBlur={(e) => handleRename(e.currentTarget.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') handleRename(e.currentTarget.value);
-              if (e.key === 'Escape') setIsRenaming(false);
-            }}
+            onKeyDown={(e) => { if (e.key === 'Enter') handleRename(e.currentTarget.value); if (e.key === 'Escape') setIsRenaming(false); }}
             onClick={(e) => e.stopPropagation()}
           />
         ) : (
-          node.name
+          <span className="truncate flex-1">{node.name}</span>
         )}
       </div>
 
-      {isOpen && (
+      {isOpen && node.children && (
         <div>
-          {/* Renderiza los hijos de la carpeta */}
-          {node.children && node.children.map((childNode) => (
+          {node.children.map((childNode) => (
             <FileTree
               key={childNode.path}
               node={childNode}
-              onNodeClick={onNodeClick}
-              activePath={activePath}
-              newNoteInput={newNoteInput}
-              onNewNoteSubmit={onNewNoteSubmit}
-              onNewNoteCancel={onNewNoteCancel}
-              newFolderInput={newFolderInput}
-              onNewFolderSubmit={onNewFolderSubmit}
-              onNewFolderCancel={onNewFolderCancel}
-              onRenameSubmit={onRenameSubmit}
-              onDropItem={onDropItem}
+              {...{ onNodeClick, activePath, newNoteInput, onNewNoteSubmit, onNewNoteCancel, newFolderInput, onNewFolderSubmit, onNewFolderCancel, onRenameSubmit, onDropItem, newCanvasInput, onNewCanvasSubmit, onNewCanvasCancel, newWhiteboardInput, onNewWhiteboardSubmit, onNewWhiteboardCancel }}
             />
           ))}
+          {newCanvasInput && newCanvasInput.parentPath === node.path && (
+            <div className="ml-8 p-1">
+              <InputWithFocus
+                placeholder="Nuevo lienzo..."
+                onNewItemSubmit={onNewCanvasSubmit}
+                onNewItemCancel={onNewCanvasCancel}
+              />
+            </div>
+          )}
           {newNoteInput && newNoteInput.parentPath === node.path && (
             <div className="ml-8 p-1">
               <InputWithFocus
-                placeholder="Nueva nota..."         
-                onNewItemSubmit={onNewNoteSubmit}   
-                onNewItemCancel={onNewNoteCancel}   
+                placeholder="Nueva nota..."
+                onNewItemSubmit={onNewNoteSubmit}
+                onNewItemCancel={onNewNoteCancel}
               />
             </div>
           )}
@@ -156,6 +146,15 @@ export function FileTree({ node, onNodeClick, activePath, newNoteInput, onNewNot
                 placeholder="Nueva carpeta..."
                 onNewItemSubmit={onNewFolderSubmit}
                 onNewItemCancel={onNewFolderCancel}
+              />
+            </div>
+          )}
+          {newWhiteboardInput && newWhiteboardInput.parentPath === node.path && (
+            <div className="ml-8 p-1">
+              <InputWithFocus
+                placeholder="Nuevo whiteboard..."
+                onNewItemSubmit={onNewWhiteboardSubmit}
+                onNewItemCancel={onNewWhiteboardCancel}
               />
             </div>
           )}
@@ -175,19 +174,25 @@ export function InputWithFocus({ placeholder, onNewItemSubmit, onNewItemCancel }
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-  const timer = setTimeout(() => {
-    inputRef.current?.focus();
-  }, 0);
-  return () => clearTimeout(timer);
-}, []);
+    const timer = setTimeout(() => {
+      inputRef.current?.focus();
+    }, 10); 
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <input
       ref={inputRef}
       type="text"
       placeholder={placeholder}
-      className="bg-zinc-900 text-white w-full outline-none px-1 rounded text-sm" // Añadido text-sm
-      onBlur={(e) => onNewItemSubmit(e.currentTarget.value)}
+      className="bg-slate-900 text-white w-full outline-none px-1 rounded text-sm"
+      onBlur={(e) => {
+        if (e.currentTarget.value.trim()) {
+          onNewItemSubmit(e.currentTarget.value)
+        } else {
+          onNewItemCancel()
+        }
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Enter') {
           onNewItemSubmit(e.currentTarget.value);

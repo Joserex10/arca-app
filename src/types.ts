@@ -2,5 +2,11 @@ export interface FileNode {
   name: string;
   path: string;
   type: 'file' | 'folder';
-  children?: FileNode[]; // Los hijos son opcionales
+  children?: FileNode[];
+}
+
+export interface SearchResult {
+  filePath: string;
+  fileName: string;
+  context?: string;
 }

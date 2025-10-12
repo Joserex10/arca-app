@@ -1,14 +1,19 @@
-// tailwind.config.js
+const defaultTheme = require('tailwindcss/defaultTheme');
 
 /** @type {import('tailwindcss').Config} */
-export default {
-  // ESTA ES LA SECCIÓN CORREGIDA
+module.exports = {
   content: [
-    "./index.html", // Busca en el index.html de la raíz
-    "./src/**/*.{js,ts,jsx,tsx}", // Busca en TODOS los archivos de la carpeta src
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      fontFamily: {
+        sans: ['Inter', ...defaultTheme.fontFamily.sans],
+      },
+    },
   },
-  plugins: [],
+  plugins: [
+    require('@tailwindcss/typography'),
+  ],
 }

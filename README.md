@@ -1,91 +1,75 @@
-# electron-vite-react
+# Arca - A Modern, Local-First Notes App
 
-[![awesome-vite](https://awesome.re/mentioned-badge.svg)](https://github.com/vitejs/awesome-vite)
-![GitHub stars](https://img.shields.io/github/stars/caoxiemeihao/vite-react-electron?color=fa6470)
-![GitHub issues](https://img.shields.io/github/issues/caoxiemeihao/vite-react-electron?color=d8b22d)
-![GitHub license](https://img.shields.io/github/license/caoxiemeihao/vite-react-electron)
-[![Required Node.JS >= 14.18.0 || >=16.0.0](https://img.shields.io/static/v1?label=node&message=14.18.0%20||%20%3E=16.0.0&logo=node.js&color=3f893e)](https://nodejs.org/about/releases)
+![Arca Screenshot](https://imgur.com/a/mMDYcPo) Arca is a beautiful, minimalist, and powerful desktop application for note-taking, inspired by tools like Obsidian. It's built for thinkers, writers, and creators who value speed, privacy, and control over their data. All your notes are stored locally on your machine in plain Markdown files.
 
-English | [简体中文](README.zh-CN.md)
+This project was built from the ground up using a modern stack, featuring a WYSIWYG Markdown editor, a node-based canvas for visual thinking, and a free-draw whiteboard for brainstorming.
 
-## 👀 Overview
+---
 
-📦 Ready out of the box  
-🎯 Based on the official [template-react-ts](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts), project structure will be familiar to you  
-🌱 Easily extendable and customizable  
-💪 Supports Node.js API in the renderer process  
-🔩 Supports C/C++ native addons  
-🐞 Debugger configuration included  
-🖥 Easy to implement multiple windows  
+### ✨ Core Features
 
-## 🛫 Quick Setup
+* **Local-First Vaults:** Open any local folder as a "vault" and Arca will treat it as your workspace. All files (`.md`, `.canvas`, `.whiteboard`) and assets are stored directly by you.
+* **Complete File Management:** A rich file explorer with full CRUD operations:
+    * Create, rename, and delete notes, canvases, whiteboards, and folders.
+    * Drag-and-drop to move files and folders.
+* **Powerful WYSIWYG Editor:** A beautiful "What You See Is What You Get" Markdown editor built with TipTap. No more distracting syntax—just your content, styled beautifully.
+* **Visual Thinking Canvas:** A near-infinite, zoomable canvas powered by React Flow.
+    * Paste images directly onto the canvas to create movable, resizable nodes.
+    * Connect nodes with smart edges to create mind maps, diagrams, and more.
+* **Free-Draw Whiteboard:** A dedicated, full-screen whiteboard powered by `tldraw`. Perfect for brainstorming, sketching, and jotting down ideas freely.
+* **Modern UI/UX:**
+    * Tabbed interface to manage multiple open files.
+    * Global search to instantly find content across all notes in your vault.
+    * A status bar with word/character counts.
+    * Elegant, custom modals for confirmations and alerts.
+    * A beautiful welcome screen that remembers your recent vaults.
 
-```sh
-# clone the project
-git clone https://github.com/electron-vite/electron-vite-react.git
+---
 
-# enter the project directory
-cd electron-vite-react
+### 🛠️ Tech Stack
 
-# install dependency
-npm install
+* **Framework:** [Electron](https://www.electronjs.org/) with [Vite](https://vitejs.dev/)
+* **Language:** [TypeScript](https://www.typescriptlang.org/)
+* **UI Library:** [React](https://reactjs.org/)
+* **Styling:** [Tailwind CSS](https://tailwindcss.com/)
+* **Markdown Editor:** [TipTap](https://tiptap.dev/) (WYSIWYG)
+* **Canvas/Node Editor:** [React Flow](https://reactflow.dev/)
+* **Whiteboard/Drawing:** [tldraw](https://tldraw.dev/)
+* **UI Components:** [Headless UI](https://headlessui.com/)
+* **Icons:** [Lucide React](https://lucide.dev/)
 
-# develop
-npm run dev
-```
+---
 
-## 🐞 Debug
+### 🚀 Getting Started
 
-![electron-vite-react-debug.gif](/electron-vite-react-debug.gif)
+Follow these instructions to get a local copy up and running for development purposes.
 
-## 📂 Directory structure
+#### Prerequisites
 
-Familiar React application structure, just with `electron` folder on the top :wink:  
-*Files in this folder will be separated from your React application and built into `dist-electron`*  
+* Node.js (v18 or later recommended)
+* npm
 
-```tree
-├── electron                                 Electron-related code
-│   ├── main                                 Main-process source code
-│   └── preload                              Preload-scripts source code
-│
-├── release                                  Generated after production build, contains executables
-│   └── {version}
-│       ├── {os}-{os_arch}                   Contains unpacked application executable
-│       └── {app_name}_{version}.{ext}       Installer for the application
-│
-├── public                                   Static assets
-└── src                                      Renderer source code, your React application
-```
+#### Installation & Running
 
-<!--
-## 🚨 Be aware
+1.  **Clone the repository:**
+    ```bash
+    git clone [https://github.com/Joserex10/arca-app.git](https://github.com/Joserex10/arca-app.git)
+    ```
+2.  **Navigate to the project directory:**
+    ```bash
+    cd arca-app
+    ```
+3.  **Install dependencies:**
+    ```bash
+    npm install
+    ```
+4.  **Run the development server:**
+    ```bash
+    npm run dev
+    ```
 
-This template integrates Node.js API to the renderer process by default. If you want to follow **Electron Security Concerns** you might want to disable this feature. You will have to expose needed API by yourself.  
+---
 
-To get started, remove the option as shown below. This will [modify the Vite configuration and disable this feature](https://github.com/electron-vite/vite-plugin-electron-renderer#config-presets-opinionated).
+### 📄 License
 
-```diff
-# vite.config.ts
-
-export default {
-  plugins: [
-    ...
--   // Use Node.js API in the Renderer-process
--   renderer({
--     nodeIntegration: true,
--   }),
-    ...
-  ],
-}
-```
--->
-
-## 🔧 Additional features
-
-1. electron-updater 👉 [see docs](src/components/update/README.md)
-1. playwright
-
-## ❔ FAQ
-
-- [C/C++ addons, Node.js modules - Pre-Bundling](https://github.com/electron-vite/vite-plugin-electron-renderer#dependency-pre-bundling)
-- [dependencies vs devDependencies](https://github.com/electron-vite/vite-plugin-electron-renderer#dependencies-vs-devdependencies)
+This project is licensed under the MIT License. See the `LICENSE` file for details.

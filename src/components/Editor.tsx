@@ -1,27 +1,14 @@
-import CodeMirror from '@uiw/react-codemirror'
-import { markdown, markdownLanguage } from '@codemirror/lang-markdown'
-import { languages } from '@codemirror/language-data'
-import { oneDark } from '@codemirror/theme-one-dark'
+import { EditorContent } from '@tiptap/react';
+import { Editor as TipTapEditor } from '@tiptap/core'; 
 
 interface EditorProps {
-  value: string;
-  onChange: (value: string) => void;
+  editor: TipTapEditor | null;
 }
 
-export function Editor({ value, onChange }: EditorProps) {
+export function Editor({ editor }: EditorProps) {
   return (
-    <CodeMirror
-      value={value}
-      onChange={onChange}
-      height="100%"
-      theme={oneDark}
-      extensions={[
-        markdown({ base: markdownLanguage, codeLanguages: languages })
-      ]}
-      style={{
-        height: '100%',
-        fontSize: '16px'
-      }}
-    />
-  )
+    <div className="flex-1 overflow-y-auto p-8 h-full"> 
+      <EditorContent editor={editor} className="prose prose-invert prose-lg focus:outline-none max-w-none" />
+    </div>
+  );
 }

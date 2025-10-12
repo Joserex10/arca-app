@@ -64,6 +64,7 @@ export default defineConfig(({ command }) => {
         // See 👉 https://github.com/electron-vite/vite-plugin-electron-renderer
         renderer: {},
       }),
+
     ],
 
     server: process.env.VSCODE_DEBUG && (() => {
