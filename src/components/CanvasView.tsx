@@ -1,7 +1,10 @@
-import { useState, useEffect, useMemo } from 'react';
-import ReactFlow, { Background, Controls, MiniMap, addEdge, applyNodeChanges, applyEdgeChanges, Node, Edge, OnNodesChange, OnEdgesChange, OnConnect } from 'reactflow';
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import ReactFlow, { Background, Controls, MiniMap, addEdge, applyNodeChanges, applyEdgeChanges, Node, Edge, OnNodesChange, OnEdgesChange, OnConnect, ReactFlowProvider, useReactFlow } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { ImageNode } from './ImageNode';
+import { TextNode } from './TextNode';
+import { CanvasToolbar } from './CanvasToolbar';
+import { ShapeNode } from './ShapeNode';
 
 interface CanvasViewProps {
   filePath: string;
@@ -21,18 +24,74 @@ function useDebounce(value: any, delay: number) {
   return debouncedValue;
 }
 
-export function CanvasView({ filePath, vaultPath }: CanvasViewProps) {
+const CanvasComponent = ({ filePath, vaultPath }: CanvasViewProps) => {
+  type ShapeType = 'rectangle' | 'ellipse' | 'diamond' | 'parallelogram' | 'cylinder' | 'terminator';
   const [nodes, setNodes] = useState<Node[]>([]);
   const [edges, setEdges] = useState<Edge[]>([]);
   const [rfInstance, setRfInstance] = useState<any>(null);
+  const [placementMode, setPlacementMode] = useState<ShapeType | 'text' | null>(null);
+  const reactFlowInstance = useReactFlow(); // Este hook ahora funciona
 
-  const nodeTypes = useMemo(() => ({ imageNode: ImageNode }), []);
+  // Ahora nodeTypes conoce a imageNode y textNode
+  const nodeTypes = useMemo(() => ({ 
+  imageNode: ImageNode,
+  textNode: TextNode,
+  shapeNode: ShapeNode,
+}), []);
 
-  const onNodesChange: OnNodesChange = (changes) => setNodes((nds) => applyNodeChanges(changes, nds));
-  const onEdgesChange: OnEdgesChange = (changes) => setEdges((eds) => applyEdgeChanges(changes, eds));
-  const onConnect: OnConnect = (connection) => setEdges((eds) => addEdge(connection, eds));
+  // Función para actualizar el texto de un TextNode
+  const updateNodeLabel = useCallback((nodeId: string, label: string) => {
+    setNodes((nds) =>
+      nds.map((node) => node.id === nodeId ? { ...node, data: { ...node.data, label } } : node)
+    );
+  }, [setNodes]);
 
-  const debouncedNodes = useDebounce(nodes, 1000);
+  // Inyecta el callback en los nodos de texto
+  const nodesWithCallbacks = useMemo(() => {
+    return nodes.map(node => {
+      if (node.type === 'textNode') {
+        return { ...node, data: { ...node.data, onLabelChange: (label: string) => updateNodeLabel(node.id, label) }};
+      }
+      return node;
+    });
+  }, [nodes, updateNodeLabel]);
+
+  const onPaneClick = useCallback((event: React.MouseEvent) => {
+    if (!placementMode) return; // Si no estamos en modo de colocación, no hacemos nada
+
+    // Obtenemos la posición donde se hizo clic, traducida a coordenadas del lienzo
+    const position = reactFlowInstance.screenToFlowPosition({
+      x: event.clientX,
+      y: event.clientY,
+    });
+
+    let newNode: Node;
+
+    if (placementMode === 'text') {
+      newNode = { id: `text-${Date.now()}`, type: 'textNode', position, data: { label: 'Texto...' } };
+    } else { // Para todas las formas
+      newNode = { id: `${placementMode}-${Date.now()}`, type: 'shapeNode', position, data: { shape: placementMode, label: '...' }, style: { width: 150, height: 100 } };
+    }
+
+    setNodes((nds) => [...nds, newNode]);
+    setPlacementMode(null); // Salimos del modo de colocación después de añadir el nodo
+  }, [placementMode, reactFlowInstance, setNodes]);
+
+  const startPlacement = (type: ShapeType | 'text') => {
+    setPlacementMode(type);
+    // Opcional: si ya estaba seleccionado, lo deseleccionamos para un efecto de 'toggle'
+    if (placementMode === type) {
+      setPlacementMode(null);
+    } else {
+      setPlacementMode(type);
+    }
+  };
+
+  const onNodesChange: OnNodesChange = useCallback((changes) => setNodes((nds) => applyNodeChanges(changes, nds)), []);
+  const onEdgesChange: OnEdgesChange = useCallback((changes) => setEdges((eds) => applyEdgeChanges(changes, eds)), []);
+  const onConnect: OnConnect = useCallback((connection) => setEdges((eds) => addEdge(connection, eds)), []);
+
+  const debouncedNodes = useDebounce(nodesWithCallbacks, 1000);
   const debouncedEdges = useDebounce(edges, 1000);
 
   useEffect(() => {
@@ -113,21 +172,33 @@ export function CanvasView({ filePath, vaultPath }: CanvasViewProps) {
   }, [vaultPath]); 
 
   return (
-    <div style={{ height: '100%', width: '100%', backgroundColor: '#1a1a1a' }}>
+    <div style={{ height: '100%', width: '100%', backgroundColor: '#1a1a1a', position: 'relative' }}>
+      <CanvasToolbar onAddText={() => startPlacement('text')} onAddShape={startPlacement} activeTool={placementMode} />
+      
       <ReactFlow
-        nodes={nodes}
+        nodes={nodesWithCallbacks} // Usa los nodos con callbacks
         edges={edges}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
-        nodeTypes={nodeTypes} 
+        onPaneClick={onPaneClick}
+        nodeTypes={nodeTypes}
         onInit={setRfInstance}
         fitView
       >
         <Background />
-        <Controls />
+        <Controls position="bottom-left" />
         <MiniMap />
       </ReactFlow>
     </div>
+  );
+};
+
+// El componente principal que exportamos
+export function CanvasView(props: CanvasViewProps) {
+  return (
+    <ReactFlowProvider>
+      <CanvasComponent {...props} />
+    </ReactFlowProvider>
   );
 }
