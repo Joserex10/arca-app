@@ -9,13 +9,13 @@ interface TabBarProps {
 
 export function TabBar({ tabs, activeTabPath, onTabClick, onTabClose }: TabBarProps) {
   return (
-    <div className="flex bg-slate-800 border-b border-slate-700">
+    <div className="flex bg-zinc-800 border-b border-zinc-700">
       {tabs.map((tab) => (
         <div
           key={tab.path}
           onClick={() => onTabClick(tab.path)}
           className={`flex items-center px-4 py-2 cursor-pointer border-r border-zinc-700 text-sm whitespace-nowrap
-            ${activeTabPath === tab.path ? 'bg-slate-900 text-white' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}
+            ${activeTabPath === tab.path ? 'bg-zinc-900 text-white' : 'bg-zinc-800 text-slate-400 hover:bg-zinc-700'}
           `}
         >
           <span>{tab.name}</span>

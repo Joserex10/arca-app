@@ -15,7 +15,7 @@ export function StatusBar({ wordCount, charCount, filePath }: StatusBarProps) {
   };
 
   return (
-    <div className="bg-slate-800 border-t border-slate-700 px-4 py-1 flex justify-between items-center text-xs text-slate-400">
+    <div className="bg-zinc-800 border-t border-zinc-700 px-4 py-1 flex justify-between items-center text-xs text-zinc-400">
       <div className="flex-1 truncate" title={filePath}>
         <span>{getShortPath(filePath)}</span>
       </div>

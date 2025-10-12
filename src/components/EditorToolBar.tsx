@@ -13,7 +13,7 @@ const ToolbarButton = ({ onClick, title, isActive, children }: any) => (
   <button
     onClick={onClick}
     title={title}
-    className={`p-2 rounded transition-colors ${isActive ? 'bg-slate-700' : 'hover:bg-slate-600'}`}
+    className={`p-2 rounded transition-colors ${isActive ? 'bg-zinc-700' : 'hover:bg-zinc-600'}`}
   >
     {children}
   </button>
@@ -27,7 +27,7 @@ export function EditorToolbar({ editor }: EditorToolbarProps) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1 p-2 bg-slate-800 border-b border-slate-700">
+    <div className="flex flex-wrap items-center gap-1 p-2 bg-zinc-800 border-b border-zinc-700">
       <ToolbarButton onClick={() => editor.chain().focus().undo().run()} title="Deshacer">
         <FaUndo />
       </ToolbarButton>

@@ -476,11 +476,11 @@ const handleCreateWhiteboardRequest = () => {
   };
 
   return (
-    <main className="bg-slate-900 text-white h-screen flex">
+    <main className="bg-zinc-900 text-white h-screen flex">
       {vaultRootPath ? (
         <>
           <aside 
-            className="w-64 bg-slate-800 p-4 flex flex-col"
+            className="w-64 bg-zinc-800 p-4 flex flex-col"
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
@@ -495,7 +495,7 @@ const handleCreateWhiteboardRequest = () => {
             </button>
             <div className="flex items-center justify-between mb-2">
               <h2 className="font-bold text-lg">Explorador</h2>
-              <div className="flex items-center gap-2 text-slate-400">
+              <div className="flex items-center gap-2 text-zinc-400">
                 <button onClick={() => setIsSearchOpen(true)} disabled={!vaultRootPath} className="p-1 hover:text-white rounded disabled:opacity-50" title="Buscar"><Search size={16} /></button>
                 <button onClick={refreshFileTree} disabled={!vaultRootPath} className="p-1 hover:text-white rounded disabled:opacity-50" title="Refrescar"><RefreshCw size={16} /></button>
 
@@ -504,16 +504,16 @@ const handleCreateWhiteboardRequest = () => {
                     <Plus size={16} />
                   </Menu.Button>
                   <Transition as={Fragment} enter="transition ease-out duration-100" enterFrom="transform opacity-0 scale-95" enterTo="transform opacity-100 scale-100" leave="transition ease-in duration-75" leaveFrom="transform opacity-100 scale-100" leaveTo="transform opacity-0 scale-95">
-                    <Menu.Items className="absolute right-0 mt-2 w-48 origin-top-right divide-y divide-slate-700 rounded-md bg-slate-800 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none z-10">
+                    <Menu.Items className="absolute right-0 mt-2 w-48 origin-top-right divide-y divide-zinc-700 rounded-md bg-zinc-800 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none z-10">
                       <div className="px-1 py-1">
                         <Menu.Item>
-                          <button onClick={handleCreateNoteRequest} className="group flex w-full items-center rounded-md px-2 py-2 text-sm text-slate-300 data-[active]:bg-indigo-600 data-[active]:text-white">
+                          <button onClick={handleCreateNoteRequest} className="group flex w-full items-center rounded-md px-2 py-2 text-sm text-zinc-300 data-[active]:bg-indigo-600 data-[active]:text-white">
                             <File className="mr-2 h-4 w-4" />
                             Nueva Nota
                           </button>
                         </Menu.Item>
                         <Menu.Item>
-                          <button onClick={handleCreateFolderRequest} className="group flex w-full items-center rounded-md px-2 py-2 text-sm text-slate-300 data-[active]:bg-indigo-600 data-[active]:text-white">
+                          <button onClick={handleCreateFolderRequest} className="group flex w-full items-center rounded-md px-2 py-2 text-sm text-zinc-300 data-[active]:bg-indigo-600 data-[active]:text-white">
                             <Folder className="mr-2 h-4 w-4" />
                             Nueva Carpeta
                           </button>
@@ -521,13 +521,13 @@ const handleCreateWhiteboardRequest = () => {
                       </div>
                       <div className="px-1 py-1">
                         <Menu.Item>
-                          <button onClick={handleCreateCanvasRequest} className="group flex w-full items-center rounded-md px-2 py-2 text-sm text-slate-300 data-[active]:bg-indigo-600 data-[active]:text-white">
+                          <button onClick={handleCreateCanvasRequest} className="group flex w-full items-center rounded-md px-2 py-2 text-sm text-zinc-300 data-[active]:bg-indigo-600 data-[active]:text-white">
                             <Projector className="mr-2 h-4 w-4" />
                             Nuevo Lienzo
                           </button>
                         </Menu.Item>
                         <Menu.Item>
-                          <button onClick={handleCreateWhiteboardRequest} className="group flex w-full items-center rounded-md px-2 py-2 text-sm text-slate-300 data-[active]:bg-indigo-600 data-[active]:text-white">
+                          <button onClick={handleCreateWhiteboardRequest} className="group flex w-full items-center rounded-md px-2 py-2 text-sm text-zinc-300 data-[active]:bg-indigo-600 data-[active]:text-white">
                             <ClipboardEdit className="mr-2 h-4 w-4" />
                             Nuevo Whiteboard
                           </button>
@@ -537,7 +537,7 @@ const handleCreateWhiteboardRequest = () => {
                   </Transition>
                 </Menu>
 
-                <button onClick={handleDeleteItem} disabled={!activePath || !findNode(fileTree, activePath)} className="p-1 hover:text-red-400 rounded disabled:opacity-50 disabled:hover:text-slate-400" title="Eliminar"><Trash2 size={16} /></button>
+                <button onClick={handleDeleteItem} disabled={!activePath || !findNode(fileTree, activePath)} className="p-1 hover:text-red-400 rounded disabled:opacity-50 disabled:hover:text-zinc-400" title="Eliminar"><Trash2 size={16} /></button>
               </div>
             </div>
             <div className="flex-1 overflow-y-auto">

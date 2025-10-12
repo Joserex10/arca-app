@@ -42,13 +42,13 @@ export function ConfirmationModal({ isOpen, onClose, onConfirm, title, message }
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-2xl bg-slate-800 p-6 text-left align-middle shadow-xl transition-all border border-slate-700">
+              <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-2xl bg-zinc-800 p-6 text-left align-middle shadow-xl transition-all border border-zinc-700">
                 <Dialog.Title as="h3" className="text-lg font-medium leading-6 text-white flex items-center gap-3">
                   <FaExclamationTriangle className="text-yellow-400" />
                   {title}
                 </Dialog.Title>
                 <div className="mt-2">
-                  <p className="text-sm text-slate-400">
+                  <p className="text-sm text-zinc-400">
                     {message}
                   </p>
                 </div>
@@ -56,7 +56,7 @@ export function ConfirmationModal({ isOpen, onClose, onConfirm, title, message }
                 <div className="mt-6 flex justify-end gap-3">
                   <button
                     type="button"
-                    className="inline-flex justify-center rounded-md border border-transparent bg-slate-700 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                    className="inline-flex justify-center rounded-md border border-transparent bg-zinc-700 px-4 py-2 text-sm font-medium text-zinc-200 hover:bg-zinc-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
                     onClick={onClose}
                   >
                     Cancelar

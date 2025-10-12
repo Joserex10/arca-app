@@ -23,11 +23,11 @@ export function SearchModal({
       onClick={onClose}
     >
       <div 
-        className="w-full max-w-2xl bg-slate-800 rounded-lg shadow-lg flex flex-col h-2/3"
+        className="w-full max-w-2xl bg-zinc-800 rounded-lg shadow-lg flex flex-col h-2/3"
         onClick={e => e.stopPropagation()}
       >
-        <div className="flex items-center gap-4 p-4 border-b border-slate-700">
-          <FaSearch className="text-slate-400" />
+        <div className="flex items-center gap-4 p-4 border-b border-zinc-700">
+          <FaSearch className="text-zinc-400" />
           <input
             type="text"
             placeholder="Busca en toda tu bóveda..."
@@ -45,17 +45,17 @@ export function SearchModal({
                 <li
                   key={result.filePath}
                   onClick={() => onResultClick(result.filePath)}
-                  className="p-4 border-b border-slate-700 hover:bg-zinc-700 cursor-pointer transition-colors"
+                  className="p-4 border-b border-zinc-700 hover:bg-zinc-700 cursor-pointer transition-colors"
                 >
                   <div className="font-bold text-white">{result.fileName}</div>
                   {result.context && (
-                    <p className="text-sm text-slate-400 mt-1 truncate">{result.context}</p>
+                    <p className="text-sm text-zinc-400 mt-1 truncate">{result.context}</p>
                   )}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-slate-500 p-8 text-center">
+            <p className="text-zinc-500 p-8 text-center">
               {searchTerm ? 'No se encontraron resultados.' : 'Escribe algo para buscar.'}
             </p>
           )}

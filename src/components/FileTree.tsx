@@ -81,7 +81,7 @@ export function FileTree({
         className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors duration-150 cursor-pointer
           ${activePath === node.path 
             ? 'bg-indigo-500/10 text-indigo-300' 
-            : 'text-slate-400 hover:bg-slate-700/50 hover:text-slate-200'}
+            : 'text-zinc-400 hover:bg-zinc-700/50 hover:text-zinc-200'}
           ${isDragOver ? 'bg-blue-500/30 ring-1 ring-blue-400' : ''} 
         `}
       >
@@ -103,7 +103,7 @@ export function FileTree({
             ref={renameInputRef}
             type="text"
             defaultValue={node.name}
-            className="bg-slate-900 text-white w-full outline-none px-1 rounded"
+            className="bg-zinc-900 text-white w-full outline-none px-1 rounded"
             onBlur={(e) => handleRename(e.currentTarget.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') handleRename(e.currentTarget.value); if (e.key === 'Escape') setIsRenaming(false); }}
             onClick={(e) => e.stopPropagation()}
@@ -185,7 +185,7 @@ export function InputWithFocus({ placeholder, onNewItemSubmit, onNewItemCancel }
       ref={inputRef}
       type="text"
       placeholder={placeholder}
-      className="bg-slate-900 text-white w-full outline-none px-1 rounded text-sm"
+      className="bg-zinc-900 text-white w-full outline-none px-1 rounded text-sm"
       onBlur={(e) => {
         if (e.currentTarget.value.trim()) {
           onNewItemSubmit(e.currentTarget.value)

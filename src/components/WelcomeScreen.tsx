@@ -13,7 +13,7 @@ export function WelcomeScreen({ recentVaults, onOpenVault, onOpenRecent }: Welco
     <div className="w-full h-full bg-zinc-900 flex flex-col items-center justify-center p-8 animate-fade-in">
       <div className="text-center">
         {/* Logo (simple por ahora) */}
-        <div className="bg-slate-800 p-4 rounded-full inline-block mb-4 border-2 border-slate-700">
+        <div className="bg-zinc-800 p-4 rounded-full inline-block mb-4 border-2 border-zinc-700">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M4 4H8V8H4V4Z" fill="#a1a1aa" />
             <path d="M4 10H8V14H4V10Z" fill="#a1a1aa" />
@@ -24,12 +24,12 @@ export function WelcomeScreen({ recentVaults, onOpenVault, onOpenRecent }: Welco
           </svg>
         </div>
         <h1 className="text-4xl font-bold text-white mb-2">Bienvenido a Arca</h1>
-        <p className="text-slate-400 mb-12">Tu espacio de conocimiento personal y visual.</p>
+        <p className="text-zinc-400 mb-12">Tu espacio de conocimiento personal y visual.</p>
       </div>
 
       <button
         onClick={onOpenVault}
-        className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg text-lg flex items-center gap-3 transition-transform duration-200 hover:scale-105"
+        className="bg-zinc-700 hover:bg-zinc-600 text-zinc-100 font-bold py-3 px-6 rounded-lg text-lg flex items-center gap-3 transition-transform duration-200 hover:scale-105"
       >
         <FaFolderOpen />
         Abrir Bóveda
@@ -37,7 +37,7 @@ export function WelcomeScreen({ recentVaults, onOpenVault, onOpenRecent }: Welco
 
       {recentVaults.length > 0 && (
         <div className="mt-16 w-full max-w-md">
-          <h2 className="text-sm font-bold text-slate-500 uppercase flex items-center gap-2 mb-3">
+          <h2 className="text-sm font-bold text-zinc-500 uppercase flex items-center gap-2 mb-3">
             <FaHistory />
             Recientes
           </h2>
@@ -46,10 +46,10 @@ export function WelcomeScreen({ recentVaults, onOpenVault, onOpenRecent }: Welco
               <li key={path}>
                 <button
                   onClick={() => onOpenRecent(path)}
-                  className="w-full text-left p-3 bg-slate-800 hover:bg-zinc-700 rounded-md transition-colors group"
+                  className="w-full text-left p-3 bg-zinc-800 hover:bg-zinc-700 rounded-md transition-colors group"
                 >
                   <p className="font-semibold text-zinc-200 truncate">{getVaultName(path)}</p>
-                  <p className="text-xs text-slate-400 truncate group-hover:text-zinc-300">{path}</p>
+                  <p className="text-xs text-zinc-400 truncate group-hover:text-zinc-300">{path}</p>
                 </button>
               </li>
             ))}
