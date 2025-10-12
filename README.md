@@ -1,6 +1,6 @@
 # Arca - A Modern, Local-First Notes App
 
-![Arca Screenshot](https://imgur.com/gallery/arca-sr0WgMH#JeX4CDj) Arca is a beautiful, minimalist, and powerful desktop application for note-taking, inspired by tools like Obsidian. It's built for thinkers, writers, and creators who value speed, privacy, and control over their data. All your notes are stored locally on your machine in plain Markdown files.
+![Arca Screenshot](https://i.imgur.com/JeX4CDj.png) Arca is a beautiful, minimalist, and powerful desktop application for note-taking, inspired by tools like Obsidian. It's built for thinkers, writers, and creators who value speed, privacy, and control over their data. All your notes are stored locally on your machine in plain Markdown files.
 
 This project was built from the ground up using a modern stack, featuring a WYSIWYG Markdown editor, a node-based canvas for visual thinking, and a free-draw whiteboard for brainstorming.
 
