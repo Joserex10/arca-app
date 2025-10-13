@@ -7,6 +7,7 @@ import {
 
 interface EditorToolbarProps {
   editor: TipTapEditor | null;
+  className?: string;
 }
 
 const ToolbarButton = ({ onClick, title, isActive, children }: any) => (
@@ -21,7 +22,7 @@ const ToolbarButton = ({ onClick, title, isActive, children }: any) => (
 
 const Separator = () => <div className="w-[1px] h-6 bg-slate-600 mx-2"></div>;
 
-export function EditorToolbar({ editor }: EditorToolbarProps) {
+export function EditorToolbar({ editor, className }: EditorToolbarProps) {
   if (!editor) {
     return null;
   }

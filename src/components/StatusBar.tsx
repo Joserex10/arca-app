@@ -2,9 +2,10 @@ interface StatusBarProps {
   wordCount: number;
   charCount: number;
   filePath: string;
+  className?: string;
 }
 
-export function StatusBar({ wordCount, charCount, filePath }: StatusBarProps) {
+export function StatusBar({ wordCount, charCount, filePath, className }: StatusBarProps) {
   const getShortPath = (fullPath: string) => {
     if (!fullPath) return '';
     const parts = fullPath.split(/[\\/]/);
@@ -15,7 +16,7 @@ export function StatusBar({ wordCount, charCount, filePath }: StatusBarProps) {
   };
 
   return (
-    <div className="bg-zinc-800 border-t border-zinc-700 px-4 py-1 flex justify-between items-center text-xs text-zinc-400">
+    <div className={`bg-zinc-800 border-t border-zinc-700 px-4 py-1 flex justify-between items-center text-xs text-zinc-400 ${className || ''}`}>
       <div className="flex-1 truncate" title={filePath}>
         <span>{getShortPath(filePath)}</span>
       </div>

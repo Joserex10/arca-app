@@ -578,7 +578,8 @@ const handleCreateWhiteboardRequest = () => {
             </div>
           </aside>
 
-          <section className="flex-1 flex flex-col min-w-0">
+          <section className="flex-1 flex flex-col min-w-0"> 
+            
             {openTabs.length > 0 && (
               <TabBar 
                 tabs={openTabs} 
@@ -587,25 +588,30 @@ const handleCreateWhiteboardRequest = () => {
                 onTabClose={handleTabClose} 
               />
             )}
-            <div className="flex-1 relative">
+            
+            <div className="flex-1 relative flex flex-col overflow-hidden">
               {activePath ? (
                 <>
                   {activePath.endsWith('.md') && editor && (
-                    <div className="h-full flex flex-col">
+                    <>
                       <EditorToolbar editor={editor} />
-                      <div className="flex-1 overflow-auto"><Editor editor={editor} /></div>
+                      <div className="flex-1 overflow-y-auto">
+                        <Editor editor={editor} />
+                      </div>
                       <StatusBar wordCount={stats.words} charCount={stats.characters} filePath={activePath} />
-                    </div>
+                    </>
                   )}
+
                   {activePath.endsWith('.canvas') && (
                     <CanvasView filePath={activePath} vaultPath={vaultRootPath} />
                   )}
+
                   {activePath.endsWith('.whiteboard') && (
                     <WhiteboardView filePath={activePath} />
                   )}
                 </>
               ) : (
-                <div className="flex items-center justify-center h-full text-zinc-500">
+                <div className="flex items-center justify-center h-full text-slate-500">
                   Selecciona o crea un archivo para comenzar...
                 </div>
               )}
