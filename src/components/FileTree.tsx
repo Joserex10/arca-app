@@ -85,7 +85,6 @@ export function FileTree({
           ${isDragOver ? 'bg-blue-500/30 ring-1 ring-blue-400' : ''} 
         `}
       >
-        {/* Icono de Carpeta con Chevron */}
         {node.type === 'folder' ? (
           <span className="flex items-center gap-2" onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); }}>
             {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}

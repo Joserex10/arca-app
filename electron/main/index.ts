@@ -372,7 +372,7 @@ async function createWindow() {
     },
   })
 
-  //win.setMenu(null);
+  win.setMenu(null);
 
   ipcMain.on('focus-window', () => {
   win.blur();

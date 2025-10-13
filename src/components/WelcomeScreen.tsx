@@ -12,7 +12,6 @@ export function WelcomeScreen({ recentVaults, onOpenVault, onOpenRecent }: Welco
   return (
     <div className="w-full h-full bg-zinc-900 flex flex-col items-center justify-center p-8 animate-fade-in">
       <div className="text-center">
-        {/* Logo (simple por ahora) */}
         <div className="bg-zinc-800 p-4 rounded-full inline-block mb-4 border-2 border-zinc-700">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M4 4H8V8H4V4Z" fill="#a1a1aa" />

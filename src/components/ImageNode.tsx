@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Handle, Position, NodeProps } from 'reactflow';
-import { NodeResizer } from '@reactflow/node-resizer'; // <-- Importar
+import { NodeResizer } from '@reactflow/node-resizer'; 
 import '@reactflow/node-resizer/dist/style.css';
 
 interface ImageNodeData {
@@ -27,7 +27,7 @@ export function ImageNode({ data, selected }: NodeProps<ImageNodeData>) {
         isVisible={selected} 
         minWidth={100} 
         minHeight={100} 
-        keepAspectRatio // Mantenemos la proporción de la imagen
+        keepAspectRatio 
       />
       <Handle type="target" position={Position.Top} />
       <Handle type="source" position={Position.Bottom} />

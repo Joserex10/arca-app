@@ -30,23 +30,20 @@ const CanvasComponent = ({ filePath, vaultPath }: CanvasViewProps) => {
   const [edges, setEdges] = useState<Edge[]>([]);
   const [rfInstance, setRfInstance] = useState<any>(null);
   const [placementMode, setPlacementMode] = useState<ShapeType | 'text' | null>(null);
-  const reactFlowInstance = useReactFlow(); // Este hook ahora funciona
+  const reactFlowInstance = useReactFlow();
 
-  // Ahora nodeTypes conoce a imageNode y textNode
   const nodeTypes = useMemo(() => ({ 
   imageNode: ImageNode,
   textNode: TextNode,
   shapeNode: ShapeNode,
 }), []);
 
-  // Función para actualizar el texto de un TextNode
   const updateNodeLabel = useCallback((nodeId: string, label: string) => {
     setNodes((nds) =>
       nds.map((node) => node.id === nodeId ? { ...node, data: { ...node.data, label } } : node)
     );
   }, [setNodes]);
 
-  // Inyecta el callback en los nodos de texto
   const nodesWithCallbacks = useMemo(() => {
     return nodes.map(node => {
       if (node.type === 'textNode') {
@@ -57,9 +54,8 @@ const CanvasComponent = ({ filePath, vaultPath }: CanvasViewProps) => {
   }, [nodes, updateNodeLabel]);
 
   const onPaneClick = useCallback((event: React.MouseEvent) => {
-    if (!placementMode) return; // Si no estamos en modo de colocación, no hacemos nada
+    if (!placementMode) return;
 
-    // Obtenemos la posición donde se hizo clic, traducida a coordenadas del lienzo
     const position = reactFlowInstance.screenToFlowPosition({
       x: event.clientX,
       y: event.clientY,
@@ -69,17 +65,16 @@ const CanvasComponent = ({ filePath, vaultPath }: CanvasViewProps) => {
 
     if (placementMode === 'text') {
       newNode = { id: `text-${Date.now()}`, type: 'textNode', position, data: { label: 'Texto...' } };
-    } else { // Para todas las formas
+    } else { 
       newNode = { id: `${placementMode}-${Date.now()}`, type: 'shapeNode', position, data: { shape: placementMode, label: '...' }, style: { width: 150, height: 100 } };
     }
 
     setNodes((nds) => [...nds, newNode]);
-    setPlacementMode(null); // Salimos del modo de colocación después de añadir el nodo
+    setPlacementMode(null); 
   }, [placementMode, reactFlowInstance, setNodes]);
 
   const startPlacement = (type: ShapeType | 'text') => {
     setPlacementMode(type);
-    // Opcional: si ya estaba seleccionado, lo deseleccionamos para un efecto de 'toggle'
     if (placementMode === type) {
       setPlacementMode(null);
     } else {
@@ -176,7 +171,7 @@ const CanvasComponent = ({ filePath, vaultPath }: CanvasViewProps) => {
       <CanvasToolbar onAddText={() => startPlacement('text')} onAddShape={startPlacement} activeTool={placementMode} />
       
       <ReactFlow
-        nodes={nodesWithCallbacks} // Usa los nodos con callbacks
+        nodes={nodesWithCallbacks} 
         edges={edges}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
@@ -194,7 +189,6 @@ const CanvasComponent = ({ filePath, vaultPath }: CanvasViewProps) => {
   );
 };
 
-// El componente principal que exportamos
 export function CanvasView(props: CanvasViewProps) {
   return (
     <ReactFlowProvider>

@@ -1,9 +1,8 @@
-// src/components/ShapeNode.tsx
 
 import { NodeProps, Handle, Position } from 'reactflow';
 import { useCallback } from 'react';
-import { NodeResizer } from '@reactflow/node-resizer'; // <-- 1. Importar
-import '@reactflow/node-resizer/dist/style.css'; // <-- 1. Importar estilos
+import { NodeResizer } from '@reactflow/node-resizer'; 
+import '@reactflow/node-resizer/dist/style.css'; 
 
 type ShapeType = 'rectangle' | 'ellipse' | 'diamond' | 'parallelogram' | 'cylinder' | 'terminator';
 
@@ -48,10 +47,8 @@ export function ShapeNode({ data, selected }: NodeProps<ShapeNodeData>) {
       isVisible={selected} 
       minWidth={100} 
       minHeight={60} 
-      // ¡La clave para el círculo! Mantiene la proporción 1:1 al redimensionar
       keepAspectRatio={data.shape === 'ellipse' || data.shape === 'diamond'}
       />
-      {/* --- PUNTOS DE ANCLAJE SIMPLES Y FUNCIONALES --- */}
       <Handle type="target" position={Position.Top} />
       <Handle type="source" position={Position.Bottom} />
       

@@ -74,6 +74,45 @@ Follow these instructions to get a local copy up and running for development pur
 
 ---
 
+### 📦 Installing the Application
+
+You can find the latest compiled versions of Arca on the [Releases page](https://github.com/Joserex10/arca-app/releases).
+
+#### Linux
+
+There are two recommended ways to run Arca on Linux.
+
+##### AppImage (Universal Method)
+
+The `.AppImage` file is a portable package that runs on most Linux distributions (including Arch, Ubuntu, Fedora, etc.) without needing installation.
+
+1.  Download the latest `.AppImage` file from the releases page.
+2.  Make the file executable. You can do this through your file manager's properties menu, or in the terminal:
+    ```bash
+    chmod +x Arca-*.AppImage
+    ```
+3.  Double-click the file or run it from the terminal to start Arca:
+    ```bash
+    ./Arca-*.AppImage
+    ```
+
+##### Arch Linux (Native Installation via Pacman)
+
+The `.pacman` package allows you to install Arca natively on your Arch Linux system.
+
+1.  Download the latest file ending in `.pkg.tar.zst` from the releases page.
+2.  Open a terminal in the directory where you downloaded the file.
+3.  Install the package using `pacman`. **Important:** Due to a known issue with how `electron-builder` packages dependencies, you must use the `-Udd` flag to ignore a "missing dependency" warning for `http-parser`. This is safe because the required library is already included within the app.
+    ```bash
+    sudo pacman -Udd arca-*.pkg.tar.zst
+    ```
+    *(Replace the filename with the exact name of the downloaded package).*
+4.  Once installed, you can find and launch **Arca** from your application menu.
+
+To uninstall the application later, run:
+```bash
+sudo pacman -R arca
+
 ### 📄 License
 
 This project is licensed under the MIT License. See the `LICENSE` file for details.

@@ -1,4 +1,3 @@
-// src/components/WhiteboardNode.tsx
 
 import { Tldraw, useEditor, StoreSnapshot } from '@tldraw/tldraw';
 import '@tldraw/tldraw/tldraw.css';

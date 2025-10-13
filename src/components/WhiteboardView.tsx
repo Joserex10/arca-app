@@ -1,4 +1,3 @@
-// src/components/WhiteboardView.tsx
 
 /// <reference path="../vite-env.d.ts" />
 
@@ -19,7 +18,6 @@ const SaveController = ({ filePath }: WhiteboardViewProps) => {
     const debouncedSave = () => {
       if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
       saveTimeoutRef.current = setTimeout(() => {
-        // 2. CORRECCIÓN DE API: Usa editor.getSnapshot() en lugar de editor.store.getSnapshot()
         const snapshot = editor.getSnapshot(); 
         const snapshotString = JSON.stringify(snapshot, null, 2);
         window.api.saveFile(filePath, '', snapshotString);
@@ -39,7 +37,6 @@ const SaveController = ({ filePath }: WhiteboardViewProps) => {
 };
 
 export function WhiteboardView({ filePath }: WhiteboardViewProps) {
-  // 3. CAMBIO DE null a undefined: Usa undefined para el estado inicial
   const [initialSnapshot, setInitialSnapshot] = useState<StoreSnapshot<any> | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -50,11 +47,11 @@ export function WhiteboardView({ filePath }: WhiteboardViewProps) {
         if (content && content.trim() !== '{}') {
           setInitialSnapshot(JSON.parse(content));
         } else {
-          setInitialSnapshot(undefined); // Usa undefined para empezar de cero
+          setInitialSnapshot(undefined); 
         }
       } catch (e) {
         console.error("Error al parsear el archivo del whiteboard:", e);
-        setInitialSnapshot(undefined); // Usa undefined en caso de error
+        setInitialSnapshot(undefined); 
       } finally {
         setIsLoading(false);
       }
@@ -69,7 +66,7 @@ export function WhiteboardView({ filePath }: WhiteboardViewProps) {
     <div className="w-full h-full bg-slate-900">
       <Tldraw 
         persistenceKey={`tldraw-whiteboard-${filePath.replace(/\\/g, '/')}`}
-        snapshot={initialSnapshot} // Ahora los tipos coinciden
+        snapshot={initialSnapshot}
       >
         <SaveController filePath={filePath} />
       </Tldraw>

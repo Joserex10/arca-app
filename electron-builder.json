@@ -33,7 +33,11 @@
   },
   "linux": { 
     "icon": "build/icon.png",
-    "target": ["AppImage"]
+    "category": "Utility",
+    "target": [
+      "AppImage",
+      "pacman"
+    ]
   },
   "nsis": {
     "oneClick": false,
