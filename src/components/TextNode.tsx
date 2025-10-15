@@ -25,6 +25,7 @@ export function TextNode({ data, selected }: NodeProps<TextNodeData>) {
       onChange={onChange}
       className="w-full h-full bg-transparent text-center text-white outline-none resize-none nodrag"
       rows={3}
+      spellCheck={true}
     />
   </div>
 );

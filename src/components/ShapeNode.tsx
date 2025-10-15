@@ -61,6 +61,7 @@ export function ShapeNode({ data, selected }: NodeProps<ShapeNodeData>) {
           defaultValue={data.label}
           onChange={onChange}
           className="w-full bg-transparent text-center text-white outline-none resize-none"
+          spellCheck={true}
         />
       </div>
     </div>

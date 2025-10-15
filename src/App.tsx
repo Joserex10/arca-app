@@ -2,7 +2,7 @@
 
 import { Menu, Transition } from '@headlessui/react'; 
 import { Fragment } from 'react';
-import { Search, RefreshCw, Plus, Trash2, File, Folder, Projector, ClipboardEdit } from 'lucide-react';
+import { Search, RefreshCw, Plus, Trash2, File, Folder, Projector, ClipboardEdit, PanelLeftClose, PanelLeftOpen, ChevronLeft } from 'lucide-react';
 
 import { TextAlign } from '@tiptap/extension-text-align';
 import { FontFamily } from '@tiptap/extension-font-family';
@@ -40,6 +40,8 @@ import { ConfirmationModal } from './components/ConfirmationModal';
 import { AlertModal } from './components/AlertModal';
 
 
+
+
 function findNode(nodes: FileNode[], path: string): FileNode | null {
   for (const node of nodes) {
     if (node.path === path) return node;
@@ -60,9 +62,10 @@ function getParentDir(fullPath: string, rootPath: string): string {
   return segments.join(path.sep);
 }
 
-const turndownService = new TurndownService();
+
 
 function App() {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [vaultRootPath, setVaultRootPath] = useState('');
   const [fileTree, setFileTree] = useState<FileNode[]>([]);
   const [activePath, setActivePath] = useState('');
@@ -84,6 +87,10 @@ function App() {
     message: '',
     onConfirm: () => {}, 
   });
+
+  const toggleSidebar = () => {
+  setIsSidebarOpen(!isSidebarOpen);
+  };
 
   const closeModal = () => {
     setModalState(prevState => ({ ...prevState, isOpen: false }));
@@ -124,22 +131,93 @@ function App() {
       attributes: {
         class: 'prose prose-invert prose-lg focus:outline-none max-w-none',
       },
+      spellcheck: 'true',
+      handlePaste: (view, event, slice) => {
+      const items = event.clipboardData?.items;
+      if (!items) return false; // Si no hay nada que pegar, deja que TipTap maneje el texto
+
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (!file) continue;
+
+          event.preventDefault(); // Detenemos el pegado por defecto
+
+          // Usamos la misma lógica que en el lienzo para guardar la imagen
+          const reader = new FileReader();
+          reader.onload = async (e) => {
+          const imageData = e.target?.result as string;
+          if (imageData) {
+            const result = await window.api.saveImageAsset(vaultRootPath, imageData);
+            if (result.success && result.path) {
+
+              // --- INICIO DE LA CORRECCIÓN ---
+              // 1. Convertimos la ruta relativa a una URL segura
+              const imageUrl = await window.api.getAssetUrl(vaultRootPath, result.path);
+
+              // 2. Usamos la URL segura para crear el nodo de imagen
+              if (imageUrl) {
+                const { schema } = view.state;
+                const node = schema.nodes.image.create({ src: imageUrl });
+                const transaction = view.state.tr.replaceSelectionWith(node);
+                view.dispatch(transaction);
+              }
+              // --- FIN DE LA CORRECCIÓN ---
+            }
+          }
+        };
+          reader.readAsDataURL(file);
+          return true; // Indicamos que hemos manejado el evento
+        }
+      }
+      return false; // Si no se pegó una imagen, deja que TipTap maneje el texto
     },
+    },
+
     onUpdate: ({ editor }) => {
+      // La lógica para las estadísticas se mantiene igual
       const characterCountStats = editor.storage.characterCount;
-      setStats({
-        words: characterCountStats.words(),
-        characters: characterCountStats.characters(),
-      });
+      setStats({ words: characterCountStats.words(), characters: characterCountStats.characters() });
 
       if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
       if (!activePath) return;
 
       saveTimeoutRef.current = setTimeout(() => {
-        const htmlContent = editor.getHTML();
-        const markdownContent = turndownService.turndown(htmlContent);
+        // --- INICIO DE LA LÓGICA CORREGIDA ---
+        // 1. CREAMOS y CONFIGURAMOS turndownService AQUÍ DENTRO
+        const turndownService = new TurndownService({ headingStyle: 'atx' });
+
+        const blockTagsToPreserve = ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
+        turndownService.keep(blockTagsToPreserve);
+
+        turndownService.addRule('textAlign', {
+          filter: (node: HTMLElement) => blockTagsToPreserve.map(tag => tag.toUpperCase()).includes(node.nodeName) && node.getAttribute('style')?.includes('text-align'),
+          replacement: (content: string, node: HTMLElement) => node.outerHTML
+        });
+
+        // 2. La regla para las imágenes AHORA SÍ TIENE ACCESO a vaultRootPath
+        turndownService.addRule('localImages', {
+          filter: (node: HTMLElement) => node.nodeName === 'IMG' && node.getAttribute('src')?.startsWith('arca-asset://'),
+          replacement: (content: string, node: HTMLElement) => {
+            const src = node.getAttribute('src') || '';
+            const fullPath = decodeURIComponent(src.replace('arca-asset://', ''));
+            const normalizedFullPath = fullPath.replace(/\\/g, '/');
+            const normalizedVaultPath = vaultRootPath.replace(/\\/g, '/'); // vaultRootPath está disponible aquí
+
+            if (normalizedFullPath.startsWith(normalizedVaultPath)) {
+              const relativePath = normalizedFullPath.substring(normalizedVaultPath.length + 1);
+              return `![](${relativePath})`;
+            }
+            return '';
+          }
+        });
+
+        // 3. Usamos la nueva instancia para convertir el HTML
+        const markdownContent = turndownService.turndown(editor.getHTML());
         window.api.saveFile(activePath, '', markdownContent);
-        console.log('Guardado (WYSIWYG):', activePath);
+        console.log('Nota guardada:', activePath);
+        // --- FIN DE LA LÓGICA CORREGIDA ---
+
       }, 1000);
     },
   });
@@ -200,27 +278,56 @@ function App() {
     setSearchResults([]);
   };
 
-  useEffect(() => {
-    if (!editor) return;
+useEffect(() => {
+  if (!editor) return;
 
-    const loadContent = async () => {
-      if (activePath) {
-        try {
-          const markdownContent = await window.api.readFile(activePath, '');
-          const htmlContent = await marked.parse(markdownContent);
-          editor.commands.setContent(htmlContent, false);
-        } catch (error) {
-          console.error("Error al cargar o parsear el archivo:", error);
-          editor.commands.setContent("<p>Error al cargar el archivo.</p>", false);
+  // CÓDIGO CORREGIDO Y FINAL
+const loadContent = async () => {
+  if (activePath && activePath.endsWith('.md')) {
+    try {
+      const markdownContent = await window.api.readFile(activePath, '');
+      let htmlContent = await marked.parse(markdownContent);
+
+      // --- LÓGICA DE HIDRATACIÓN ROBUSTA ---
+      // Esta regex encuentra la etiqueta <img> completa y captura solo la ruta relativa
+      const imageRegex = /<img[^>]*src="(assets\/[^"]+)"[^>]*>/g;
+      const matches = [...htmlContent.matchAll(imageRegex)];
+
+      if (matches.length > 0) {
+        const promises = matches.map(async (match) => {
+          const fullOldTag = match[0];    // La etiqueta <img> completa (ej: <img src="..." alt="">)
+          const relativePath = match[1];  // Solo la ruta (ej: assets/image.png)
+          
+          const secureUrl = await window.api.getAssetUrl(vaultRootPath, relativePath);
+          
+          // Creamos una etiqueta <img> nueva y limpia
+          const newTag = secureUrl ? `<img src="${secureUrl}">` : fullOldTag;
+          
+          return { oldTag: fullOldTag, newTag };
+        });
+
+        const replacements = await Promise.all(promises);
+
+        // Reemplazamos la etiqueta completa, no solo una parte
+        for (const { oldTag, newTag } of replacements) {
+          htmlContent = htmlContent.replace(oldTag, newTag);
         }
-      } else {
-        editor.commands.clearContent(false);
-        setStats({ words: 0, characters: 0 }); 
       }
-    };
+      
+      editor.commands.setContent(htmlContent, { emitUpdate: false });
 
-    loadContent();
-  }, [activePath, editor]);
+    } catch (error) {
+      console.error("Error al cargar o parsear el archivo:", error);
+      editor.commands.setContent("<p>Error al cargar el archivo.</p>", { emitUpdate: false });
+    }
+  } else {
+    editor.commands.clearContent(false); 
+    setStats({ words: 0, characters: 0 });
+  }
+};
+
+  loadContent();
+}, [activePath, editor]);
 
   useEffect(() => {
     const loadLastVault = async () => {
@@ -476,11 +583,11 @@ const handleCreateWhiteboardRequest = () => {
   };
 
   return (
-    <main className="bg-zinc-900 text-white h-screen flex">
+    <main className="bg-zinc-900 text-white h-screen flex relative">
       {vaultRootPath ? (
         <>
           <aside 
-            className="w-64 bg-zinc-800 p-4 flex flex-col"
+            className={`bg-zinc-800 flex flex-col border-r border-zinc-700 transition-all duration-300 ease-in-out ${isSidebarOpen ? 'w-64 p-4' : 'w-0 p-0 overflow-hidden'}`}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
@@ -578,7 +685,9 @@ const handleCreateWhiteboardRequest = () => {
             </div>
           </aside>
 
-          <section className="flex-1 flex flex-col min-w-0"> 
+          <section className="flex-1 flex flex-col min-w-0 relative"> 
+
+            
             
             {openTabs.length > 0 && (
               <TabBar 
@@ -647,6 +756,18 @@ const handleCreateWhiteboardRequest = () => {
         title={alertModalState.title}
         message={alertModalState.message}
       />
+      {vaultRootPath && (
+        <button
+          onClick={toggleSidebar}
+          className={`absolute top-1/2 -translate-y-1/2 z-20 -translate-x-1/2 p-1.5 bg-slate-800 border border-slate-700 rounded-full text-slate-400 hover:bg-slate-700 hover:text-white transition-all duration-300 ease-in-out ${
+            isSidebarOpen ? 'left-64' : 'left-0'
+          }`}
+          title={isSidebarOpen ? 'Ocultar explorador' : 'Mostrar explorador'}
+        >
+          {/* El icono ahora rota para una mejor indicación visual */}
+          <ChevronLeft size={20} className={`transition-transform duration-300 ${isSidebarOpen ? '' : 'rotate-180'}`} />
+        </button>
+      )}
     </main>
   );
 }

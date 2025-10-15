@@ -7,27 +7,42 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
+# Diagnostic reports (https://nodejs.org/api/report.html)
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# Dependency directories
+node_modules/
+jspm_packages/
+
+# Vite build output
 dist
-dist-ssr
 dist-electron
-release
-*.local
 
-# Editor directories and files
-.vscode/.debug.env
-.idea
+# Electron-Builder output
+release/
+*.AppImage
+*.pacman
+*.deb
+*.rpm
+*.snap
+*.dmg
+*.zip
+*.tar.gz
+*.exe
+
+# System files
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+Thumbs.db
 
-#lockfile
-package-lock.json
-pnpm-lock.yaml
-yarn.lock
-/test-results/
-/playwright-report/
-/playwright/.cache/
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE files
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.sublime-workspace

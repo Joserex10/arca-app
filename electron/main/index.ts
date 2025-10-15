@@ -5,6 +5,7 @@ import fs, { readFileSync, readdirSync, writeFileSync, unlinkSync, statSync, exi
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import mime from 'mime-types';
 import Store from 'electron-store';
+import contextMenu from 'electron-context-menu';
 
 const store = new Store();
 
@@ -378,6 +379,18 @@ async function createWindow() {
   win.blur();
   win.focus();
 });
+
+contextMenu({
+    window: win, // Ahora 'win' sí existe
+    showSaveImageAs: true,
+    showInspectElement: process.env.VITE_DEV_SERVER_URL ? true : false,
+    showSpellCheck: true,
+    showSuggestions: true,
+    spellCheck: {
+      spellCheckLanguages: ['es', 'en-US'], 
+      currentLanguage: 'es' 
+    }
+  });
 
   if (process.env.VITE_DEV_SERVER_URL) {
     win.loadURL(url!)
