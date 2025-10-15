@@ -16,6 +16,7 @@
     "dev": "vite",
     "build": "tsc && vite build && electron-builder",
     "build:linux": "vite build && electron-builder --linux",
+    "build:win": "vite build && electron-builder --win",
     "preview": "vite preview",
     "pretest": "vite build --mode=test",
     "test": "vitest run"

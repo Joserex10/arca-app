@@ -381,7 +381,7 @@ async function createWindow() {
 });
 
 contextMenu({
-    window: win, // Ahora 'win' sí existe
+    window: win, 
     showSaveImageAs: true,
     showInspectElement: process.env.VITE_DEV_SERVER_URL ? true : false,
     showSpellCheck: true,

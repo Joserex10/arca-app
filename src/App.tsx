@@ -134,16 +134,15 @@ function App() {
       spellcheck: 'true',
       handlePaste: (view, event, slice) => {
       const items = event.clipboardData?.items;
-      if (!items) return false; // Si no hay nada que pegar, deja que TipTap maneje el texto
+      if (!items) return false; 
 
       for (const item of items) {
         if (item.type.startsWith('image/')) {
           const file = item.getAsFile();
           if (!file) continue;
 
-          event.preventDefault(); // Detenemos el pegado por defecto
+          event.preventDefault(); 
 
-          // Usamos la misma lógica que en el lienzo para guardar la imagen
           const reader = new FileReader();
           reader.onload = async (e) => {
           const imageData = e.target?.result as string;
@@ -151,31 +150,26 @@ function App() {
             const result = await window.api.saveImageAsset(vaultRootPath, imageData);
             if (result.success && result.path) {
 
-              // --- INICIO DE LA CORRECCIÓN ---
-              // 1. Convertimos la ruta relativa a una URL segura
               const imageUrl = await window.api.getAssetUrl(vaultRootPath, result.path);
 
-              // 2. Usamos la URL segura para crear el nodo de imagen
               if (imageUrl) {
                 const { schema } = view.state;
                 const node = schema.nodes.image.create({ src: imageUrl });
                 const transaction = view.state.tr.replaceSelectionWith(node);
                 view.dispatch(transaction);
               }
-              // --- FIN DE LA CORRECCIÓN ---
             }
           }
         };
           reader.readAsDataURL(file);
-          return true; // Indicamos que hemos manejado el evento
+          return true; 
         }
       }
-      return false; // Si no se pegó una imagen, deja que TipTap maneje el texto
+      return false; 
     },
     },
 
     onUpdate: ({ editor }) => {
-      // La lógica para las estadísticas se mantiene igual
       const characterCountStats = editor.storage.characterCount;
       setStats({ words: characterCountStats.words(), characters: characterCountStats.characters() });
 
@@ -183,8 +177,7 @@ function App() {
       if (!activePath) return;
 
       saveTimeoutRef.current = setTimeout(() => {
-        // --- INICIO DE LA LÓGICA CORREGIDA ---
-        // 1. CREAMOS y CONFIGURAMOS turndownService AQUÍ DENTRO
+
         const turndownService = new TurndownService({ headingStyle: 'atx' });
 
         const blockTagsToPreserve = ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
@@ -195,14 +188,13 @@ function App() {
           replacement: (content: string, node: HTMLElement) => node.outerHTML
         });
 
-        // 2. La regla para las imágenes AHORA SÍ TIENE ACCESO a vaultRootPath
         turndownService.addRule('localImages', {
           filter: (node: HTMLElement) => node.nodeName === 'IMG' && node.getAttribute('src')?.startsWith('arca-asset://'),
           replacement: (content: string, node: HTMLElement) => {
             const src = node.getAttribute('src') || '';
             const fullPath = decodeURIComponent(src.replace('arca-asset://', ''));
             const normalizedFullPath = fullPath.replace(/\\/g, '/');
-            const normalizedVaultPath = vaultRootPath.replace(/\\/g, '/'); // vaultRootPath está disponible aquí
+            const normalizedVaultPath = vaultRootPath.replace(/\\/g, '/'); 
 
             if (normalizedFullPath.startsWith(normalizedVaultPath)) {
               const relativePath = normalizedFullPath.substring(normalizedVaultPath.length + 1);
@@ -212,11 +204,9 @@ function App() {
           }
         });
 
-        // 3. Usamos la nueva instancia para convertir el HTML
         const markdownContent = turndownService.turndown(editor.getHTML());
         window.api.saveFile(activePath, '', markdownContent);
         console.log('Nota guardada:', activePath);
-        // --- FIN DE LA LÓGICA CORREGIDA ---
 
       }, 1000);
     },
@@ -281,26 +271,23 @@ function App() {
 useEffect(() => {
   if (!editor) return;
 
-  // CÓDIGO CORREGIDO Y FINAL
+
 const loadContent = async () => {
   if (activePath && activePath.endsWith('.md')) {
     try {
       const markdownContent = await window.api.readFile(activePath, '');
       let htmlContent = await marked.parse(markdownContent);
 
-      // --- LÓGICA DE HIDRATACIÓN ROBUSTA ---
-      // Esta regex encuentra la etiqueta <img> completa y captura solo la ruta relativa
       const imageRegex = /<img[^>]*src="(assets\/[^"]+)"[^>]*>/g;
       const matches = [...htmlContent.matchAll(imageRegex)];
 
       if (matches.length > 0) {
         const promises = matches.map(async (match) => {
-          const fullOldTag = match[0];    // La etiqueta <img> completa (ej: <img src="..." alt="">)
-          const relativePath = match[1];  // Solo la ruta (ej: assets/image.png)
+          const fullOldTag = match[0];    
+          const relativePath = match[1];  
           
           const secureUrl = await window.api.getAssetUrl(vaultRootPath, relativePath);
           
-          // Creamos una etiqueta <img> nueva y limpia
           const newTag = secureUrl ? `<img src="${secureUrl}">` : fullOldTag;
           
           return { oldTag: fullOldTag, newTag };
@@ -308,7 +295,6 @@ const loadContent = async () => {
 
         const replacements = await Promise.all(promises);
 
-        // Reemplazamos la etiqueta completa, no solo una parte
         for (const { oldTag, newTag } of replacements) {
           htmlContent = htmlContent.replace(oldTag, newTag);
         }
